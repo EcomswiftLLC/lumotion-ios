@@ -150,7 +150,7 @@ final class EngineAuditTests: XCTestCase {
 
     func testRichProjectStillRoundTrips() throws {
         let original = richProject()
-        XCTAssertEqual(try JSONDecoder().decode(Project.self, from: JSONEncoder().encode(original)), original)
+        try assertSameAfterJSON(try JSONDecoder().decode(Project.self, from: JSONEncoder().encode(original)), original)
     }
 
     // MARK: - Defensive numbers

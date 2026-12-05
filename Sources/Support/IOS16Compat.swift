@@ -96,3 +96,9 @@ extension View {
         }
     }
 }
+
+/// Picks the icon that exists on this system: some symbol names first shipped with iOS 17.
+func symbolCompat(_ name: String, else older: String) -> String {
+    if #available(iOS 17.0, *) { return name }
+    return older
+}

@@ -169,7 +169,7 @@ enum Labels {
         case .hearts: return "heart"
         case .bubbles: return "bubbles.and.sparkles"
         case .shootingStars: return "moon.stars"
-        case .fireworks: return "fireworks"
+        case .fireworks: return symbolCompat("fireworks", else: "sparkles")
         }
     }
 

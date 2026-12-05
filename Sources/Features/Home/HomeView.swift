@@ -268,7 +268,7 @@ struct HomeView: View {
             } label: {
                 HStack(spacing: 10) {
                     if loading { ProgressView().tint(LM.Palette.onGlow) }
-                    Image(systemName: "photo.badge.plus").accessibilityHidden(true)
+                    Image(systemName: symbolCompat("photo.badge.plus", else: "photo.on.rectangle.angled")).accessibilityHidden(true)
                     Text(loading ? "Opening" : "New from photo")
                 }
             }

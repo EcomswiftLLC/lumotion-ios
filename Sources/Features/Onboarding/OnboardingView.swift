@@ -16,7 +16,11 @@ struct OnboardingView: View {
                     if wide {
                         HStack(alignment: .center, spacing: LM.Space.xl) {
                             hero.frame(maxWidth: .infinity).frame(height: min(max(geo.size.height - 64, 220), 560))
-                            copy.frame(maxWidth: 460)
+                            VStack(spacing: 0) {
+                                copy
+                                startButton.padding(.vertical, LM.Space.l)
+                            }
+                            .frame(maxWidth: 460)
                         }
                         .padding(.horizontal, LM.Space.xl)
                         .frame(minHeight: geo.size.height)
@@ -26,12 +30,23 @@ struct OnboardingView: View {
                             copy
                         }
                         .padding(.horizontal, LM.Space.l)
-                        .frame(minHeight: geo.size.height)
+                        .padding(.bottom, LM.Space.l)
+                        .frame(minHeight: max(geo.size.height - 92, 0))
                         .readableWidth(560)
                     }
                 }
             }
             .scrollBounceBasedOnSizeCompat()
+            // In portrait the button is pinned, so it is on screen on every size of iPhone without scrolling.
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !wide {
+                    startButton
+                        .padding(.horizontal, LM.Space.l)
+                        .padding(.vertical, LM.Space.m)
+                        .readableWidth(560)
+                        .background(LM.Palette.lens.ignoresSafeArea(edges: .bottom))
+                }
+            }
         }
         .apScreen()
         .opacity(appeared ? 1 : 0)
@@ -72,15 +87,16 @@ struct OnboardingView: View {
                 LMHairline()
             }
             .padding(.top, LM.Space.l)
-            Button {
-                withAnimation(.easeInOut(duration: 0.3)) { appState.hasOnboarded = true }
-            } label: {
-                Text("Get started")
-            }
-            .buttonStyle(.apPrimaryWide)
-            .padding(.top, LM.Space.l)
-            .padding(.bottom, LM.Space.l)
         }
+    }
+
+    private var startButton: some View {
+        Button {
+            withAnimation(.easeInOut(duration: 0.3)) { appState.hasOnboarded = true }
+        } label: {
+            Text("Get started")
+        }
+        .buttonStyle(.apPrimaryWide)
     }
 
     private func line(_ symbol: String, _ title: String, _ detail: String) -> some View {

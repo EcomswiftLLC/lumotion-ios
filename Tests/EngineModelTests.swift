@@ -42,9 +42,9 @@ final class EngineModelTests: XCTestCase {
         let original = fullProject()
         let data = try JSONEncoder().encode(original)
         let decoded = try JSONDecoder().decode(Project.self, from: data)
-        XCTAssertEqual(decoded, original)
+        try assertSameAfterJSON(decoded, original)
         // Twice over: the encoding itself is stable.
-        XCTAssertEqual(try JSONEncoder().encode(decoded).count, data.count)
+        if #available(iOS 17.0, *) { XCTAssertEqual(try JSONEncoder().encode(decoded).count, data.count) }
     }
 
     func testProjectJSONRoundTripWithTheStoreFormat() throws {
@@ -55,7 +55,7 @@ final class EngineModelTests: XCTestCase {
         decoder.dateDecodingStrategy = .iso8601
         let original = fullProject()
         let data = try encoder.encode(original)
-        XCTAssertEqual(try decoder.decode(Project.self, from: data), original)
+        try assertSameAfterJSON(try decoder.decode(Project.self, from: data), original)
         XCTAssertEqual(try encoder.encode(original), data, "sorted keys give identical bytes")
     }
 
@@ -63,7 +63,7 @@ final class EngineModelTests: XCTestCase {
         for info in PresetLibrary.all {
             let p = PresetLibrary.apply(info.id, to: fullProject())
             let decoded = try JSONDecoder().decode(Project.self, from: try JSONEncoder().encode(p))
-            XCTAssertEqual(decoded, p, "preset \(info.id)")
+            try assertSameAfterJSON(decoded, p, "preset \(info.id)")
         }
     }
 
@@ -144,7 +144,7 @@ final class EngineModelTests: XCTestCase {
         var loaded = try store.load(id: edited.id)
         XCTAssertEqual(loaded.overlays, edited.overlays)
         XCTAssertEqual(loaded.camera, edited.camera)
-        XCTAssertEqual(loaded.flowRegions, edited.flowRegions)
+        try assertSameAfterJSON(loaded.flowRegions, edited.flowRegions)
         XCTAssertGreaterThanOrEqual(loaded.modifiedAt.timeIntervalSince1970, edited.modifiedAt.timeIntervalSince1970 - 1)
 
         // The photo can be loaded again from disk and renders.

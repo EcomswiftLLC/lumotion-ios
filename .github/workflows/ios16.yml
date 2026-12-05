@@ -40,6 +40,10 @@ jobs:
           echo "PHONE=$PHONE" >> "$GITHUB_ENV"
           xcrun simctl boot "$PHONE"
           xcrun simctl bootstatus "$PHONE" -b
+          # A simulator that has just booted can fail to find a freshly installed app: install it now and let it settle.
+          APP=$(find build/dd/Build/Products -maxdepth 2 -name "Lumotion.app" | head -1)
+          xcrun simctl install "$PHONE" "$APP"
+          sleep 45
       - name: Unit tests on iOS 16
         run: |
           set -o pipefail
