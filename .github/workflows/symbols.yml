@@ -12,7 +12,8 @@ jobs:
       - name: Copy Apple's symbol availability table
         run: |
           mkdir -p out
-          P=$(find /System/Library/CoreServices/CoreGlyphs.bundle -name name_availability.plist | head -1)
+          { find -L /System/Library/CoreServices /System/Library/PrivateFrameworks /Library/Developer/CoreSimulator /Applications/Xcode_26*.app -name name_availability.plist 2>/dev/null || true; } | tee out/found.txt | head -20
+          P=$(head -1 out/found.txt)
           test -n "$P"
           plutil -convert json -o out/name_availability.json "$P"
           wc -c out/name_availability.json
