@@ -1,0 +1,22 @@
+name: Dump SF Symbol availability
+
+on:
+  push:
+    branches: [symbols-dump]
+
+jobs:
+  dump:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - name: Copy Apple's symbol availability table
+        run: |
+          mkdir -p out
+          P=$(find /System/Library/CoreServices/CoreGlyphs.bundle -name name_availability.plist | head -1)
+          test -n "$P"
+          plutil -convert json -o out/name_availability.json "$P"
+          wc -c out/name_availability.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sf-symbols
+          path: out
