@@ -39,3 +39,60 @@ private struct InitialChangeAction: ViewModifier {
         }
     }
 }
+
+extension View {
+    /// `navigationDestination(item:)` (iOS 17), built on `isPresented` before that.
+    @ViewBuilder
+    func navigationDestinationCompat<Item: Hashable, Destination: View>(
+        item: Binding<Item?>, @ViewBuilder destination: @escaping (Item) -> Destination) -> some View {
+        if #available(iOS 17.0, *) {
+            navigationDestination(item: item, destination: destination)
+        } else {
+            navigationDestination(isPresented: Binding(get: { item.wrappedValue != nil },
+                                                       set: { if !$0 { item.wrappedValue = nil } })) {
+                if let value = item.wrappedValue { destination(value) }
+            }
+        }
+    }
+
+    /// Bounce only when the content is larger than the scroll view (iOS 16.4 and later; older systems always bounce).
+    @ViewBuilder
+    func scrollBounceBasedOnSizeCompat() -> some View {
+        if #available(iOS 16.4, *) {
+            scrollBounceBehavior(.basedOnSize)
+        } else {
+            self
+        }
+    }
+}
+
+extension View {
+    /// Lets horizontal strips draw outside the scroll view (iOS 17); earlier systems clip at its edge.
+    @ViewBuilder
+    func scrollClipDisabledCompat() -> some View {
+        if #available(iOS 17.0, *) {
+            scrollClipDisabled()
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func presentationCornerRadiusCompat(_ radius: CGFloat) -> some View {
+        if #available(iOS 16.4, *) {
+            presentationCornerRadius(radius)
+        } else {
+            self
+        }
+    }
+
+    /// Keeps the content behind a sheet usable while the sheet is at medium height or lower (iOS 16.4 and later).
+    @ViewBuilder
+    func backgroundInteractionThroughMediumCompat() -> some View {
+        if #available(iOS 16.4, *) {
+            presentationBackgroundInteraction(.enabled(upThrough: .medium))
+        } else {
+            self
+        }
+    }
+}

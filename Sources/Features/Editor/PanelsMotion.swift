@@ -144,7 +144,7 @@ struct DepthPanel: View {
             } else if model.assets.subjectMask != nil {
                 PanelNote(text: "The main subject is near, the rest is far.")
             } else if model.subjectChecked {
-                PanelNote(text: "No subject was found in this photo, so everything is treated as far away. Try Gradient or Painted.")
+                PanelNote(text: "No subject was found in this photo, so everything is treated as far away. Try Gradient or Painted." + MaskProvider.olderSystemNote)
             }
         case .embeddedDepth:
             if model.assets.embeddedDepth != nil {

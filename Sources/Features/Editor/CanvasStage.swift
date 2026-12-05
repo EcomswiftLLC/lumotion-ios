@@ -717,21 +717,21 @@ struct LayerOverlay: View {
     }
 
     private var magnifyGesture: some Gesture {
-        MagnifyGesture()
+        MagnificationGesture()
             .onChanged { value in
                 guard let current = currentScale else { return }
                 if startScale == nil { startScale = current }
-                setScale(min(max((startScale ?? 1) * Double(value.magnification), 0.2), 6))
+                setScale(min(max((startScale ?? 1) * Double(value), 0.2), 6))
             }
             .onEnded { _ in startScale = nil }
     }
 
     private var rotateGesture: some Gesture {
-        RotateGesture()
+        RotationGesture()
             .onChanged { value in
                 guard let current = currentRotation else { return }
                 if startRotation == nil { startRotation = current }
-                setRotation((startRotation ?? 0) + value.rotation.degrees)
+                setRotation((startRotation ?? 0) + value.degrees)
             }
             .onEnded { _ in startRotation = nil }
     }
@@ -802,10 +802,10 @@ struct ReframeOverlay: View {
                     }
                     .onEnded { _ in startCentre = nil }
                     .simultaneously(with:
-                        MagnifyGesture()
+                        MagnificationGesture()
                             .onChanged { value in
                                 if startZoom == nil { startZoom = model.project.canvas.zoom }
-                                let next = min(max((startZoom ?? 1) * Double(value.magnification), 1), 4)
+                                let next = min(max((startZoom ?? 1) * Double(value), 1), 4)
                                 model.mutate("reframe-zoom") { $0.canvas.zoom = next }
                             }
                             .onEnded { _ in startZoom = nil }

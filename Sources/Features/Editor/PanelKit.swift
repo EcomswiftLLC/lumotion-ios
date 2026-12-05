@@ -67,7 +67,7 @@ struct OptionChips<T: Hashable>: View {
                 HStack(spacing: LM.Space.s) { chips }
                     .padding(.vertical, 2)
             }
-            .scrollClipDisabled()
+            .scrollClipDisabledCompat()
         } else {
             FlowLayout(spacing: LM.Space.s) { chips }
         }

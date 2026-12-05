@@ -31,7 +31,7 @@ struct OnboardingView: View {
                     }
                 }
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .scrollBounceBasedOnSizeCompat()
         }
         .apScreen()
         .opacity(appeared ? 1 : 0)

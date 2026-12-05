@@ -325,7 +325,7 @@ struct HomeView: View {
                     }
                     .padding(.vertical, 2)
                 }
-                .scrollClipDisabled()
+                .scrollClipDisabledCompat()
             }
         }
         if !clips.isEmpty {
@@ -347,7 +347,7 @@ struct HomeView: View {
                     }
                     .padding(.vertical, 2)
                 }
-                .scrollClipDisabled()
+                .scrollClipDisabledCompat()
             }
         }
     }

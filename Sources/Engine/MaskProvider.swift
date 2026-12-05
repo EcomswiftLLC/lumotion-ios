@@ -9,7 +9,7 @@ import Vision
 enum MaskProvider {
     private static let ciContext = CIContext(options: [.cacheIntermediates: false])
 
-    /// The main subject of a photo, found with Apple Vision (iOS 17). White is the subject. Returns nil when Vision finds
+    /// The main subject of a photo, found with Apple Vision (people only before iOS 17). White is the subject. Returns nil when Vision finds
     /// no subject or is unavailable (for example on the CI simulator), so callers must handle nil.
     static func subjectMask(for image: CGImage) async -> MaskBuffer? {
         await withCheckedContinuation { (continuation: CheckedContinuation<MaskBuffer?, Never>) in
@@ -23,20 +23,52 @@ enum MaskProvider {
     static func subjectMaskSync(_ image: CGImage) -> MaskBuffer? {
         // Vision does not need more than about 1500 pixels, and the mask is soft anyway.
         let small = downscaled(image, maxPixel: 1536) ?? image
+        guard #available(iOS 17.0, *) else { return personMask(for: small).flatMap(maskBuffer(from:)) }
         let request = VNGenerateForegroundInstanceMaskRequest()
         let handler = VNImageRequestHandler(cgImage: small, options: [:])
         do {
             try handler.perform([request])
             guard let result = request.results?.first, !result.allInstances.isEmpty else { return nil }
             let buffer = try result.generateScaledMaskForImage(forInstances: result.allInstances, from: handler)
-            let ci = CIImage(cvPixelBuffer: buffer)
-            guard let cg = ciContext.createCGImage(ci, from: ci.extent) else { return nil }
-            let maxSide = max(cg.width, cg.height)
-            let k = min(1, 768.0 / Double(maxSide))
-            return MaskBuffer.from(cg, width: max(1, Int(Double(cg.width) * k)), height: max(1, Int(Double(cg.height) * k)))
+            return maskBuffer(from: CIImage(cvPixelBuffer: buffer))
         } catch {
             return nil
         }
+    }
+
+    private static func maskBuffer(from ci: CIImage) -> MaskBuffer? {
+        guard let cg = ciContext.createCGImage(ci, from: ci.extent) else { return nil }
+        let maxSide = max(cg.width, cg.height)
+        let k = min(1, 768.0 / Double(maxSide))
+        return MaskBuffer.from(cg, width: max(1, Int(Double(cg.width) * k)), height: max(1, Int(Double(cg.height) * k)))
+    }
+
+    /// iOS 16 has no general subject finder, so Apple's person segmentation (people only) stands in.
+    /// Returns a grey mask the size of `image`, or nil when no person is found.
+    private static func personMask(for image: CGImage) -> CIImage? {
+        let request = VNGeneratePersonSegmentationRequest()
+        request.qualityLevel = .accurate
+        request.outputPixelFormat = kCVPixelFormatType_OneComponent8
+        let handler = VNImageRequestHandler(cgImage: image, options: [:])
+        guard (try? handler.perform([request])) != nil, let buffer = request.results?.first?.pixelBuffer else { return nil }
+        let red = CIVector(x: 1, y: 0, z: 0, w: 0)
+        let small = CIImage(cvPixelBuffer: buffer).applyingFilter("CIColorMatrix", parameters: [
+            "inputRVector": red, "inputGVector": red, "inputBVector": red,
+            "inputAVector": CIVector(x: 0, y: 0, z: 0, w: 0), "inputBiasVector": CIVector(x: 0, y: 0, z: 0, w: 1)])
+        // An empty mask means nobody was found.
+        let average = small.applyingFilter("CIAreaAverage", parameters: [kCIInputExtentKey: CIVector(cgRect: small.extent)])
+        var pixel = [UInt8](repeating: 0, count: 4)
+        ciContext.render(average, toBitmap: &pixel, rowBytes: 4, bounds: CGRect(x: 0, y: 0, width: 1, height: 1),
+                         format: .RGBA8, colorSpace: nil)
+        guard pixel[0] > 1 else { return nil }
+        return small.transformed(by: CGAffineTransform(scaleX: CGFloat(image.width) / small.extent.width,
+                                                       y: CGFloat(image.height) / small.extent.height))
+    }
+
+    /// Extra sentence for "nothing found" messages on systems that can only find people.
+    static var olderSystemNote: String {
+        if #available(iOS 17.0, *) { return "" }
+        return " On iOS 16, only people can be detected."
     }
 
     private static func downscaled(_ image: CGImage, maxPixel: Int) -> CGImage? {

@@ -117,7 +117,7 @@ struct LooksPanel: View {
                     }
                     .padding(.vertical, 2)
                 }
-                .scrollClipDisabled()
+                .scrollClipDisabledCompat()
             }
             if look.filter != .original {
                 ParamDial(title: "Filter strength", value: model.binding(\.look.intensity), range: 0...100, defaultValue: 100, unit: "%")
@@ -254,7 +254,7 @@ struct OverlaysPanel: View {
                 title: { Labels.placement($0) }
             )
             if layer.placement == .under && model.subjectChecked && model.assets.subjectMask == nil {
-                PanelNote(text: "No subject was found in this photo, so this overlay is drawn in front.")
+                PanelNote(text: "No subject was found in this photo, so this overlay is drawn in front." + MaskProvider.olderSystemNote)
             }
         }
         PanelSection(title: "Colour") {
