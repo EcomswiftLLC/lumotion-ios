@@ -54,7 +54,7 @@ struct RootView: View {
         }
         .apScreen()
         .task(id: appState.hasOnboarded) { await startAdsWhenReady() }
-        .onChange(of: ads.adsReady) { _, ready in
+        .onChangeCompat(of: ads.adsReady) { _, ready in
             if ready { RewardedGate.shared.preloadIfPossible() }
         }
     }

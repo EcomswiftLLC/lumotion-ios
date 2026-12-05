@@ -150,8 +150,8 @@ struct ExportScreen: View {
         }
         .preferredColorScheme(.dark)
         .interactiveDismissDisabled(coordinator.isBusy)
-        .onChange(of: coordinator.choice) { _, _ in coordinator.clearStatus() }
-        .onChange(of: scenePhase) { _, phase in coordinator.sceneChanged(background: phase == .background) }
+        .onChangeCompat(of: coordinator.choice) { _, _ in coordinator.clearStatus() }
+        .onChangeCompat(of: scenePhase) { _, phase in coordinator.sceneChanged(background: phase == .background) }
         .onAppear {
             coordinator.sourceLongSide = sourceLongSide
             coordinator.clampChoice()

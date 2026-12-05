@@ -276,7 +276,7 @@ private struct BannerAdContent: View {
         .background(widthReader)
         .onAppear { slot.setVisible(true) }
         .onDisappear { slot.setVisible(false) }
-        .onChange(of: ads.adsReady) { _, ready in
+        .onChangeCompat(of: ads.adsReady) { _, ready in
             if !ready { slot.suspend() }
         }
     }
@@ -286,7 +286,7 @@ private struct BannerAdContent: View {
         GeometryReader { proxy in
             Color.clear
                 .onAppear { updateWidth(proxy.size.width) }
-                .onChange(of: proxy.size.width) { _, newValue in updateWidth(newValue) }
+                .onChangeCompat(of: proxy.size.width) { _, newValue in updateWidth(newValue) }
         }
     }
 

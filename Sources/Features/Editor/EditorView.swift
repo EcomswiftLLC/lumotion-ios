@@ -143,7 +143,7 @@ struct EditorContent: View {
             // The editor is closing: exports made in this session are no longer needed.
             exporter.finishSession()
         }
-        .onChange(of: scenePhase) { _, phase in
+        .onChangeCompat(of: scenePhase) { _, phase in
             if phase != .active { model.saveNow() }
         }
         .sheet(isPresented: $exportShown, onDismiss: { model.startPreview() }) {

@@ -62,7 +62,7 @@ struct HomeView: View {
             selection: $pickedItem,
             matching: pickerMode == .photo ? .images : .videos
         )
-        .onChange(of: pickedItem) { _, item in
+        .onChangeCompat(of: pickedItem) { _, item in
             guard let item else { return }
             let mode = pickerMode
             Task { await open(item, mode: mode) }
