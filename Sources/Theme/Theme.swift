@@ -108,5 +108,12 @@ enum LMAppearance {
         UINavigationBar.appearance().scrollEdgeAppearance = nav
         UINavigationBar.appearance().compactAppearance = nav
         UINavigationBar.appearance().tintColor = UIColor(hex: 0xF2C48D)
+        // Below iOS 26 nothing blurs what scrolls under a clear bar, so it takes the screen colour once content is behind it.
+        if #unavailable(iOS 26.0) {
+            let scrolled = UINavigationBarAppearance(barAppearance: nav)
+            scrolled.backgroundColor = UIColor(LM.Palette.lens)
+            UINavigationBar.appearance().standardAppearance = scrolled
+            UINavigationBar.appearance().compactAppearance = scrolled
+        }
     }
 }
