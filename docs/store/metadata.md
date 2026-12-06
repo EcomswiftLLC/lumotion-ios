@@ -21,7 +21,7 @@ Naming rule (owner, always): search keywords first, brand last, one colon. The c
 | Marketing URL | https://ecomswiftllc.github.io/lumotion/ | |
 | Privacy Policy URL | https://ecomswiftllc.github.io/lumotion/privacy/ | |
 | Terms of Use | https://ecomswiftllc.github.io/lumotion/terms/ (add as a link in the description area or EULA field if wanted; Apple's standard EULA applies by default) | |
-| Platforms | iPhone and iPad (universal), iOS 17.0 or later | |
+| Platforms | iPhone and iPad (universal), iOS 16.0 or later | |
 
 Fallback names if Apple says "Photo Animator & Cinemagraph" is taken: "Photo Animator, Cinemagraph" (27); "Photo Animator: Lumotion" (24); "Cinemagraph & Live Photo Maker" (30). Keep the keywords-first, brand-last pattern.
 
