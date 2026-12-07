@@ -282,21 +282,17 @@ enum GeometryStage {
             for y in ra..<rb {
                 for x in 0..<w {
                     var (sx, sy) = map.map(Float(x), Float(y))
-                    var px: Pix4
+                    var px: SIMD4<Float>
                     let outside = sx < -0.5 || sy < -0.5 || sx > wf + 0.5 || sy > hf + 0.5
                     if outside && edge == .mirror {
                         sx = reflect(sx, Float(w)); sy = reflect(sy, Float(h))
-                        px = bilinear(srcPtr, w, h, sx, sy)
+                        px = bilinear4(srcPtr, w, h, sx, sy)
                     } else if outside, edge == .blur, let bp = blurPtr {
-                        px = bilinear(bp, bw, bh, (sx + 0.5) / 8 - 0.5, (sy + 0.5) / 8 - 0.5)
+                        px = bilinear4(bp, bw, bh, (sx + 0.5) / 8 - 0.5, (sy + 0.5) / 8 - 0.5)
                     } else {
-                        px = bilinear(srcPtr, w, h, sx, sy)
+                        px = bilinear4(srcPtr, w, h, sx, sy)
                     }
-                    let i = (y * w + x) * 4
-                    outPtr[i] = clamp255(px.b)
-                    outPtr[i + 1] = clamp255(px.g)
-                    outPtr[i + 2] = clamp255(px.r)
-                    outPtr[i + 3] = clamp255(px.a)
+                    store4(outPtr, (y * w + x) * 4, px)
                 }
             }
         }

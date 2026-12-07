@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import AVFoundation
+import Combine
 
 /// What the brush on the canvas is painting right now.
 enum PaintTarget: Hashable {
@@ -98,6 +99,19 @@ final class EditorModel: ObservableObject {
     private var dirty = true
     private var scrubbing = false
 
+    // Frames of the playing loop, kept so playback is smooth from the second time round.
+    private var loopFrames: [Int: UIImage] = [:]
+    private var loopEdge = 0
+    private var loopGeneration = 0
+    private var shownSlot = -1
+    private var memoryCancellable: AnyCancellable?
+    private var loopBudget: Int = {
+        let ram = Int(min(ProcessInfo.processInfo.physicalMemory, UInt64(Int.max / 4)))
+        return min(220 * 1024 * 1024, ram / 100 * 5)
+    }()
+    @Published private(set) var peopleBusy = false
+    private var peopleChecked = false
+
     init(project: Project, assets: SourceAssets, store: ProjectStore = .shared) {
         self.project = project
         self.assets = assets
@@ -106,6 +120,15 @@ final class EditorModel: ObservableObject {
         self.engine = engine
         self.memoryObserver = MemoryWarningObserver(engine: engine)
         self.isPlaying = !UIAccessibility.isReduceMotionEnabled
+        memoryCancellable = NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.loopBudget /= 2
+                    self.dropLoopFrames()
+                }
+            }
     }
 
     /// Drops the engine's caches when iOS reports low memory. Released together with the model.
@@ -169,6 +192,8 @@ final class EditorModel: ObservableObject {
         canRedo = !redoStack.isEmpty
         syncAudioAsset()
         engine.update(project: project)
+        dropLoopFrames()
+        ensureMasks()
         let length = project.loop.clampedDuration
         if time >= length { time = 0 }
         markDirty()
@@ -244,8 +269,35 @@ final class EditorModel: ObservableObject {
     func update(assets newAssets: SourceAssets) {
         assets = newAssets
         engine.update(assets: newAssets)
+        dropLoopFrames()
         markDirty()
         onChange?()
+    }
+
+    /// Looks for whatever the current settings need from the photo, so a preset works without visiting another panel.
+    func ensureMasks() {
+        let parallax = project.parallax
+        if (parallax.enabled && parallax.depthSource == .subjectMask)
+            || project.overlays.contains(where: { $0.enabled && $0.placement == .under }) {
+            if !subjectChecked { ensureSubjectMask() }
+        }
+        if project.holdSubject { ensurePeopleMask() }
+    }
+
+    /// Finds the people in the photo the first time they have to be kept still.
+    private func ensurePeopleMask() {
+        guard assets.peopleMask == nil, !peopleBusy, !peopleChecked, let still = assets.proxy ?? assets.still else { return }
+        peopleBusy = true
+        Task {
+            let mask = await MaskProvider.peopleMask(for: still)
+            peopleBusy = false
+            peopleChecked = true
+            guard let mask else { return }
+            var next = assets
+            next.peopleMask = mask
+            update(assets: next)
+            store.savePeopleMask(mask, for: project.id)
+        }
     }
 
     /// Finds the subject of the photo with Vision the first time something needs it. Does nothing when no subject is found.
@@ -274,12 +326,15 @@ final class EditorModel: ObservableObject {
         displayLink.add(to: .main, forMode: .common)
         link = displayLink
         lastTimestamp = 0
+        ensureMasks()
         markDirty()
     }
 
     func stopPreview() {
         link?.invalidate()
         link = nil
+        // Gives the memory back, for example to an export.
+        dropLoopFrames()
     }
 
     func markDirty() { dirty = true }
@@ -302,14 +357,82 @@ final class EditorModel: ObservableObject {
         lastTimestamp = now
         if isPlaying && !scrubbing && !displaysOriginal {
             time = (time + delta).truncatingRemainder(dividingBy: max(duration, 0.2))
-            dirty = true
+            if !project.isMotionless {
+                playLoopFrame()
+                return
+            }
         }
         if dirty && !renderInFlight { renderNow() }
+    }
+
+    // MARK: Loop frames
+
+    private var slotCount: Int { max(1, Int((duration * 30).rounded())) }
+
+    private func dropLoopFrames() {
+        loopFrames.removeAll()
+        loopGeneration += 1
+        shownSlot = -1
+    }
+
+    /// Shows the frame for the current time from the cache, or renders it. Spare time fills in the frames still missing.
+    private func playLoopFrame() {
+        let count = slotCount
+        let slot = min(count - 1, max(0, Int(time / max(duration, 0.2) * Double(count))))
+        if let cached = loopFrames[slot] {
+            if slot != shownSlot {
+                playback.frame = cached
+                shownSlot = slot
+            }
+            dirty = false
+            guard !renderInFlight, loopFrames.count < min(count, loopCapacity(cached)) else { return }
+            if let missing = (1..<count).lazy.map({ (slot + $0) % count }).first(where: { self.loopFrames[$0] == nil }) {
+                renderLoopFrame(missing, show: false)
+            }
+        } else if !renderInFlight {
+            renderLoopFrame(slot, show: true)
+        }
+    }
+
+    private func loopCapacity(_ image: UIImage) -> Int {
+        guard let cg = image.cgImage else { return 0 }
+        return loopBudget / max(1, cg.bytesPerRow * cg.height)
+    }
+
+    private func renderLoopFrame(_ slot: Int, show: Bool) {
+        renderInFlight = true
+        dirty = false
+        let engine = self.engine
+        let generation = loopGeneration
+        let at = Double(slot) / Double(slotCount) * duration
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let image = engine.previewFrame(time: at)
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.renderInFlight = false
+                    guard let image, generation == self.loopGeneration else { return }
+                    // Frames of different sizes are not mixed, or the picture would shift in sharpness while it plays.
+                    let edge = max(image.width, image.height)
+                    if edge != self.loopEdge {
+                        self.loopFrames.removeAll()
+                        self.loopEdge = edge
+                    }
+                    let picture = UIImage(cgImage: image)
+                    if self.loopFrames.count < self.loopCapacity(picture) { self.loopFrames[slot] = picture }
+                    if show && self.isPlaying && !self.displaysOriginal {
+                        self.playback.frame = picture
+                        self.shownSlot = slot
+                    }
+                }
+            }
+        }
     }
 
     private func renderNow() {
         renderInFlight = true
         dirty = false
+        shownSlot = -1
         let engine = self.engine
         let at = time
         let original = displaysOriginal

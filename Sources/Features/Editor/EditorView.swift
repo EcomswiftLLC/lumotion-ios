@@ -10,6 +10,8 @@ final class EditorHost: ObservableObject {
     }
 
     @Published var state: State = .loading
+    /// True while the source is a photo, for the words on the loading and error screens.
+    @Published private(set) var openingPhoto = false
 
     init() {}
 
@@ -21,14 +23,23 @@ final class EditorHost: ObservableObject {
         let store = ProjectStore.shared
         do {
             let created: (project: Project, assets: SourceAssets)
+            var isNewPhoto = false
             switch source {
             case .photo(let photo):
-                let image = photo.image
-                let data = photo.data
-                let title: String? = photo.name == "Photo" || photo.name == "Camera" ? nil : photo.name
-                created = try await Task.detached(priority: .userInitiated) {
-                    try store.createPhotoProject(image: image, originalData: data, title: title)
-                }.value
+                openingPhoto = true
+                isNewPhoto = true
+                created = try await create(photo, in: store)
+            case .picked(let item):
+                openingPhoto = true
+                isNewPhoto = true
+                let photo = await MediaLoader.photo(from: item)
+                // Closed while the photo was still loading: nothing is created.
+                if Task.isCancelled { return }
+                guard let photo else {
+                    state = .failed("Try another photo. If it is stored in iCloud, wait for it to finish downloading.")
+                    return
+                }
+                created = try await create(photo, in: store)
             case .video(let url):
                 created = try await store.createVideoProject(videoURL: url, title: nil)
             case .existing(let id):
@@ -36,10 +47,22 @@ final class EditorHost: ObservableObject {
                 let assets = try await Task.detached(priority: .userInitiated) { try store.loadAssets(for: project) }.value
                 created = (project, assets)
             }
-            state = .ready(EditorModel(project: created.project, assets: created.assets, store: store))
+            let model = EditorModel(project: created.project, assets: created.assets, store: store)
+            // A new photo opens on the presets, one tap away from moving.
+            if isNewPhoto { model.tool = .presets }
+            state = .ready(model)
         } catch {
             state = .failed(error.localizedDescription)
         }
+    }
+
+    private func create(_ photo: PhotoSource, in store: ProjectStore) async throws -> (project: Project, assets: SourceAssets) {
+        let image = photo.image
+        let data = photo.data
+        let title: String? = photo.name == "Photo" || photo.name == "Camera" ? nil : photo.name
+        return try await Task.detached(priority: .userInitiated) {
+            try store.createPhotoProject(image: image, originalData: data, title: title)
+        }.value
     }
 }
 
@@ -67,7 +90,13 @@ struct EditorView: View {
             case .loading:
                 VStack(spacing: LM.Space.m) {
                     ProgressView().tint(LM.Palette.glow)
-                    Text("Opening your project").font(LM.Font.callout).foregroundStyle(LM.Palette.mist)
+                    Text(host.openingPhoto ? "Opening your photo" : "Opening your project")
+                        .font(LM.Font.callout)
+                        .foregroundStyle(LM.Palette.mist)
+                    Button("Cancel") { dismiss() }
+                        .font(LM.Font.callout)
+                        .foregroundStyle(LM.Palette.paper)
+                        .frame(minWidth: 88, minHeight: 44)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .failed(let message):
@@ -76,7 +105,7 @@ struct EditorView: View {
                         .font(.system(size: 30, weight: .light))
                         .foregroundStyle(LM.Palette.danger)
                         .accessibilityHidden(true)
-                    Text("This project could not be opened").font(LM.Font.title(22)).foregroundStyle(LM.Palette.paper)
+                    Text(host.openingPhoto ? "This photo could not be opened" : "This project could not be opened").font(LM.Font.title(22)).foregroundStyle(LM.Palette.paper)
                         .multilineTextAlignment(.center)
                     Text(message).font(LM.Font.callout).foregroundStyle(LM.Palette.mist)
                         .multilineTextAlignment(.center)

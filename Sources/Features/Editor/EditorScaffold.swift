@@ -59,6 +59,9 @@ struct EditorScaffold<TopBar: View, CanvasArea: View, Transport: View, Panel: Vi
         GeometryReader { geo in
             let wide = geo.size.width >= 900 && geo.size.height >= 560
             let shortLandscape = !wide && geo.size.width > geo.size.height && geo.size.height < 560
+            // A full-screen cover that appears while the photo picker is closing can be laid out without the status
+            // bar inset, which puts the top bar behind the clock and battery. Make up whatever is missing.
+            let missingTop = max(0, windowTopInset - geo.frame(in: .global).minY)
             VStack(spacing: 0) {
                 topBar()
                 if wide {
@@ -93,14 +96,20 @@ struct EditorScaffold<TopBar: View, CanvasArea: View, Transport: View, Panel: Vi
                                 .frame(maxWidth: .infinity, alignment: .topLeading)
                         }
                         .scrollIndicators(.hidden)
-                        .frame(height: geo.size.height * 0.4)
+                        .frame(height: (geo.size.height - missingTop) * 0.4)
                         .background(LM.Palette.carbon)
                     }
                     dock(.horizontal)
                 }
             }
+            .padding(.top, missingTop)
         }
         .apScreen()
+    }
+
+    private var windowTopInset: CGFloat {
+        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+        return (windows.first(where: \.isKeyWindow) ?? windows.first)?.safeAreaInsets.top ?? 0
     }
 
     private var stage: some View {

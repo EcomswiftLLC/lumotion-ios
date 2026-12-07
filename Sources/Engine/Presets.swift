@@ -42,6 +42,8 @@ enum PresetLibrary {
         p.overlays = []
         p.look = Look()
         p.presetID = id
+        // Water, sky and heat shimmer must not bend a person who is in the way.
+        p.holdSubject = ["waterfall", "ocean-waves", "clouds-drift", "ember-glow", "rainy-window"].contains(id)
         let aspect = max(0.1, p.canvas.aspect.ratio(sourceAspect: p.source.aspect))
         if p.source.kind == .still { p.loop.duration = 4 }
 

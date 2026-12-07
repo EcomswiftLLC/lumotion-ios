@@ -28,8 +28,9 @@ final class PerfTests: XCTestCase {
         time("first-frame") { _ = RenderEngine(project: made.project, assets: assets).previewFrame(time: 0) }
 
         time("thumbnails-presets") {
+            let small = assets.sizedForThumbnails(longEdge: 480)
             for preset in PresetLibrary.all {
-                let engine = RenderEngine(project: PresetLibrary.apply(preset.id, to: made.project), assets: assets)
+                let engine = RenderEngine(project: PresetLibrary.apply(preset.id, to: made.project), assets: small)
                 _ = engine.renderFrame(time: 0, quality: RenderQuality(longEdge: 180))
             }
         }

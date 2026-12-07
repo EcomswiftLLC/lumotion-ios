@@ -17,6 +17,8 @@ struct PhotoSource {
 /// What the editor was opened with.
 enum EditorSource {
     case photo(PhotoSource)
+    /// A photo just chosen in the system picker, still to be read. The editor opens at once and reads it.
+    case picked(PhotosPickerItem)
     /// A video file copied into the app's temporary folder, for a cinemagraph.
     case video(URL)
     /// A project saved earlier, opened from the gallery.

@@ -135,6 +135,13 @@ struct Pix4 {
 /// picture use the nearest edge pixel.
 @inline(__always)
 func bilinear(_ src: UnsafePointer<UInt8>, _ w: Int, _ h: Int, _ x: Float, _ y: Float) -> Pix4 {
+    let v = bilinear4(src, w, h, x, y)
+    return Pix4(b: v.x, g: v.y, r: v.z, a: v.w)
+}
+
+/// `bilinear` with the four channels (B, G, R, A) handled together, which is several times faster than one at a time.
+@inline(__always)
+func bilinear4(_ src: UnsafePointer<UInt8>, _ w: Int, _ h: Int, _ x: Float, _ y: Float) -> SIMD4<Float> {
     let cx = min(max(x, 0), Float(w - 1))
     let cy = min(max(y, 0), Float(h - 1))
     let x0 = Int(cx)
@@ -143,19 +150,26 @@ func bilinear(_ src: UnsafePointer<UInt8>, _ w: Int, _ h: Int, _ x: Float, _ y: 
     let y1 = min(y0 + 1, h - 1)
     let fx = cx - Float(x0)
     let fy = cy - Float(y0)
-    let i00 = (y0 * w + x0) * 4
-    let i10 = (y0 * w + x1) * 4
-    let i01 = (y1 * w + x0) * 4
-    let i11 = (y1 * w + x1) * 4
-    let w00 = (1 - fx) * (1 - fy)
-    let w10 = fx * (1 - fy)
-    let w01 = (1 - fx) * fy
-    let w11 = fx * fy
-    return Pix4(
-        b: Float(src[i00]) * w00 + Float(src[i10]) * w10 + Float(src[i01]) * w01 + Float(src[i11]) * w11,
-        g: Float(src[i00 + 1]) * w00 + Float(src[i10 + 1]) * w10 + Float(src[i01 + 1]) * w01 + Float(src[i11 + 1]) * w11,
-        r: Float(src[i00 + 2]) * w00 + Float(src[i10 + 2]) * w10 + Float(src[i01 + 2]) * w01 + Float(src[i11 + 2]) * w11,
-        a: Float(src[i00 + 3]) * w00 + Float(src[i10 + 3]) * w10 + Float(src[i01 + 3]) * w01 + Float(src[i11 + 3]) * w11)
+    let raw = UnsafeRawPointer(src)
+    let p00 = SIMD4<Float>(raw.load(fromByteOffset: (y0 * w + x0) * 4, as: SIMD4<UInt8>.self))
+    let p10 = SIMD4<Float>(raw.load(fromByteOffset: (y0 * w + x1) * 4, as: SIMD4<UInt8>.self))
+    let p01 = SIMD4<Float>(raw.load(fromByteOffset: (y1 * w + x0) * 4, as: SIMD4<UInt8>.self))
+    let p11 = SIMD4<Float>(raw.load(fromByteOffset: (y1 * w + x1) * 4, as: SIMD4<UInt8>.self))
+    let top = p00 + (p10 - p00) * fx
+    let bottom = p01 + (p11 - p01) * fx
+    return top + (bottom - top) * fy
+}
+
+/// One pixel, rounded and clamped, as bytes.
+@inline(__always)
+func bytes4(_ v: SIMD4<Float>) -> SIMD4<UInt8> {
+    let c = (v + 0.5).clamped(lowerBound: SIMD4<Float>(repeating: 0), upperBound: SIMD4<Float>(repeating: 255))
+    return SIMD4<UInt8>(c, rounding: .towardZero)
+}
+
+@inline(__always)
+func store4(_ dst: UnsafeMutablePointer<UInt8>, _ offset: Int, _ v: SIMD4<Float>) {
+    UnsafeMutableRawPointer(dst).storeBytes(of: bytes4(v), toByteOffset: offset, as: SIMD4<UInt8>.self)
 }
 
 /// Bilinear sample of a one-channel float field stored row by row.

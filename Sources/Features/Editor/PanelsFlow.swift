@@ -142,6 +142,13 @@ struct FlowPanel: View {
             } else {
                 PanelNote(text: "Add a region, paint the part of the photo that should move, then draw an arrow to set its direction.")
             }
+            if !model.isVideoProject {
+                ToggleRow(
+                    title: "Keep people still",
+                    isOn: model.binding(\.holdSubject),
+                    detail: peopleDetail
+                )
+            }
             PanelSection(title: "Anchors", detail: "Paint areas that stay perfectly still while everything around them flows.") {
                 BrushControls(model: model, target: .anchors, paintTitle: "Paint anchor", heading: "Anchor brush")
             }
@@ -149,6 +156,12 @@ struct FlowPanel: View {
         .onAppear {
             if model.selectedFlow == nil { model.selectedFlow = model.project.flowRegions.first?.id }
         }
+    }
+
+    private var peopleDetail: String {
+        if model.peopleBusy { return "Looking for people in your photo." }
+        if model.project.holdSubject && model.assets.peopleMask == nil { return "No people found in this photo." }
+        return "Flow and effects move around anyone in the photo."
     }
 
     private func subtitle(for item: FlowRegion) -> String {

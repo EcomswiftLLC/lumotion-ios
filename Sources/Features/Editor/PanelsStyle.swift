@@ -16,10 +16,12 @@ final class VariantThumbnails: ObservableObject {
         task?.cancel()
         images = [:]
         task = Task {
+            // One small copy of the photo serves every tile; composing each from the full photo was slow.
+            let small = await Task.detached(priority: .utility) { assets.sizedForThumbnails(longEdge: 480) }.value
             for item in items {
                 if Task.isCancelled { return }
                 let made = await Task.detached(priority: .utility) { () -> CGImage? in
-                    let engine = RenderEngine(project: item.project, assets: assets)
+                    let engine = RenderEngine(project: item.project, assets: small)
                     return engine.renderFrame(time: time, quality: RenderQuality(longEdge: longEdge))
                 }.value
                 if Task.isCancelled { return }

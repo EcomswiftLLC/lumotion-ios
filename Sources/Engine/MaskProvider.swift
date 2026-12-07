@@ -36,6 +36,16 @@ enum MaskProvider {
         }
     }
 
+    /// The people in a photo, found with Apple Vision. White is a person. Nil when nobody is found.
+    static func peopleMask(for image: CGImage) async -> MaskBuffer? {
+        await withCheckedContinuation { (continuation: CheckedContinuation<MaskBuffer?, Never>) in
+            DispatchQueue.global(qos: .userInitiated).async {
+                let small = downscaled(image, maxPixel: 1536) ?? image
+                continuation.resume(returning: personMask(for: small).flatMap(maskBuffer(from:)))
+            }
+        }
+    }
+
     private static func maskBuffer(from ci: CIImage) -> MaskBuffer? {
         guard let cg = ciContext.createCGImage(ci, from: ci.extent) else { return nil }
         let maxSide = max(cg.width, cg.height)

@@ -92,15 +92,18 @@ struct LivingKernel {
             let u = X * ca + Y * sa
             let wavelength = s * scale / 7
             let amp = safe(0.007 * strength * s, wavelength: wavelength * 0.5)
-            let k1 = twoPi * (7 / scale) * u - theta
-            let wave = sin(k1) + 0.35 * sin(twoPi * (16 / scale) * u - 2 * theta + 1.3)
+            // Bend the crests a little, so they read as water and not as ruled lines.
+            let bend = 3.2 * (valueNoise(X * 3 / scale, Y * 3 / scale, 19) - 0.5)
+            let k1 = twoPi * (7 / scale) * u - theta + bend
+            let wave = sin(k1) + 0.35 * sin(twoPi * (16 / scale) * u - 2 * theta + 1.3 + bend)
             let roll = cos(k1)
             o.ox = amp * (wave * -sa + 0.3 * roll * ca)
             o.oy = amp * (wave * ca + 0.3 * roll * sa)
         case .windSway:
             // Very smooth: the noise cell is half the frame, the sway about 3 px at the default strength.
             let n = valueNoise(X * 2 / scale, Y * 2 / scale, 7)
-            let sway = sin(theta + twoPi * n)
+            // A slow sway with a quicker, smaller gust on top.
+            let sway = (sin(theta + twoPi * n) + 0.3 * sin(2 * theta + 2 * twoPi * n + 1.1)) / 1.15
             var weight: Float = 1
             if unlimited { weight = pow(max(0, 1 - yv), 1.4) }
             let d = min(0.008 * strength * s, 0.025 * (s * scale / 2)) * weight * sway
@@ -183,34 +186,67 @@ enum LivingFX {
         let invW = 1 / Float(w), invH = 1 / Float(h)
         let srcPtr = UnsafePointer<UInt8>(src.data)
         let dstPtr = dst.data
-        parallelRows(0, h) { ra, rb in
-            for y in ra..<rb {
-                let yv = (Float(y) + 0.5) * invH
-                for x in 0..<w {
-                    let xu = (Float(x) + 0.5) * invW
-                    var m: Float = 1
-                    if let g = gradient { m = g.value(u: xu, v: yv, aspect: aspect) }
-                    if let b = brush { m *= b.sample(u: xu, v: yv) }
-                    if m < 0.003 { continue }
-                    var o = kernel.eval(Float(x), Float(y), yv: yv)
-                    o.ox *= m; o.oy *= m; o.add *= m
-                    let gain = 1 + (o.gain - 1) * m
-                    if o.ox == 0 && o.oy == 0 && o.add == 0 && gain == 1 { continue }
-                    let px = bilinear(srcPtr, w, h, Float(x) + o.ox, Float(y) + o.oy)
-                    var b = px.b * gain, g = px.g * gain, r = px.r * gain
-                    if o.add != 0 {
-                        if kind == .lightSweep {
-                            r += o.add; g += o.add * 0.93; b += o.add * 0.8
-                        } else {
-                            let l: Float = o.lumaAdd ? (0.15 + 0.85 * (px.r * 0.3 + px.g * 0.59 + px.b * 0.11) / 255) : 1
-                            r += o.add * l; g += o.add * l; b += o.add * l * 0.95
+        // Every effect except the glints is smooth, so its maths is worked out on a coarse grid and interpolated. The
+        // grid gets finer when the effect is made small, so the shapes stay the same.
+        let step = kind == .shimmer ? 1 : max(1, min(4, Int(kernel.s * kernel.scale / 110)))
+        let gw = (w - 1) / step + 2, gh = (h - 1) / step + 2
+        var grid = [SIMD4<Float>]()
+        if step > 1 {
+            grid = [SIMD4<Float>](repeating: .zero, count: gw * gh)
+            grid.withUnsafeMutableBufferPointer { nodes in
+                let base = nodes.baseAddress!
+                parallelRows(0, gh) { ra, rb in
+                    for gy in ra..<rb {
+                        let y = Float(gy * step)
+                        for gx in 0..<gw {
+                            let o = kernel.eval(Float(gx * step), y, yv: (y + 0.5) * invH)
+                            base[gy * gw + gx] = SIMD4<Float>(o.ox, o.oy, o.add, o.gain)
                         }
                     }
-                    let i = (y * w + x) * 4
-                    dstPtr[i] = clamp255(b)
-                    dstPtr[i + 1] = clamp255(g)
-                    dstPtr[i + 2] = clamp255(r)
-                    dstPtr[i + 3] = clamp255(px.a)
+                }
+            }
+        }
+        let invStep = 1 / Float(step)
+        grid.withUnsafeBufferPointer { nodes in
+            parallelRows(0, h) { ra, rb in
+                for y in ra..<rb {
+                    let yv = (Float(y) + 0.5) * invH
+                    let gy = y / step
+                    let ty = Float(y - gy * step) * invStep
+                    for x in 0..<w {
+                        let xu = (Float(x) + 0.5) * invW
+                        var m: Float = 1
+                        if let g = gradient { m = g.value(u: xu, v: yv, aspect: aspect) }
+                        if let b = brush { m *= b.sample(u: xu, v: yv) }
+                        if m < 0.003 { continue }
+                        var o: LivingSample
+                        if step > 1 {
+                            let gx = x / step
+                            let tx = Float(x - gx * step) * invStep
+                            let i0 = gy * gw + gx
+                            let top = nodes[i0] + (nodes[i0 + 1] - nodes[i0]) * tx
+                            let bottom = nodes[i0 + gw] + (nodes[i0 + gw + 1] - nodes[i0 + gw]) * tx
+                            let n = top + (bottom - top) * ty
+                            o = LivingSample(ox: n.x, oy: n.y, add: n.z, gain: n.w)
+                        } else {
+                            o = kernel.eval(Float(x), Float(y), yv: yv)
+                        }
+                        o.ox *= m; o.oy *= m; o.add *= m
+                        let gain = 1 + (o.gain - 1) * m
+                        if o.ox == 0 && o.oy == 0 && o.add == 0 && gain == 1 { continue }
+                        let px = bilinear4(srcPtr, w, h, Float(x) + o.ox, Float(y) + o.oy)
+                        var c = px * gain
+                        if o.add != 0 {
+                            if kind == .lightSweep {
+                                c += SIMD4<Float>(o.add * 0.8, o.add * 0.93, o.add, 0)
+                            } else {
+                                let l: Float = kind == .shimmer ? (0.15 + 0.85 * (px.z * 0.3 + px.y * 0.59 + px.x * 0.11) / 255) : 1
+                                c += SIMD4<Float>(o.add * l * 0.95, o.add * l, o.add * l, 0)
+                            }
+                        }
+                        c.w = px.w
+                        store4(dstPtr, (y * w + x) * 4, c)
+                    }
                 }
             }
         }

@@ -2,7 +2,7 @@ name: Speed test
 
 on:
   push:
-    branches: [polish-102]
+    branches: [polish-102, clips-before]
     paths: [".github/perf-trigger.txt"]
 
 jobs:
@@ -23,7 +23,13 @@ jobs:
           set -o pipefail
           mkdir -p build
           DEST=$(xcrun simctl list devices available | grep -E "iPhone 1[5-9]" | head -1 | sed -E 's/^ *(.*) \(([0-9A-F-]{36})\).*/\2/')
-          TEST_RUNNER_LM_PERF=1 xcodebuild test -project Lumotion.xcodeproj -scheme Lumotion -destination "id=$DEST" -only-testing:LumotionTests/PerfTests SWIFT_OPTIMIZATION_LEVEL=-O CODE_SIGNING_ALLOWED=NO | tee build/perf.log | grep -E "^PERF |error:|Executed|TEST " | tail -n 80
+          TEST_RUNNER_LM_PERF=1 xcodebuild test -project Lumotion.xcodeproj -scheme Lumotion -destination "id=$DEST" -only-testing:LumotionTests/PerfTests -only-testing:LumotionTests/ClipTests SWIFT_OPTIMIZATION_LEVEL=-O CODE_SIGNING_ALLOWED=NO | tee build/perf.log | grep -E "^PERF |error:|Executed|TEST " | tail -n 80
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clips
+          path: build/engine-frames/clips
+          if-no-files-found: ignore
 
   layout:
     if: contains(github.event.head_commit.message, '[layout]')

@@ -214,7 +214,7 @@ final class ProjectStore {
                 throw EngineError.failed("This photo could not be saved.")
             }
             try jpeg.write(to: fileURL("source.jpg", in: id), options: .atomic)
-            var assets = SourceAssets(still: image)
+            var assets = SourceAssets(still: image).addingProxy()
             if let data = originalData, let depth = MaskProvider.embeddedDepth(fromImageData: data) {
                 assets.embeddedDepth = depth
                 saveMasks(subject: nil, depth: depth, for: id)
@@ -222,7 +222,7 @@ final class ProjectStore {
             let project = Project(id: id, title: title ?? "Untitled loop",
                                   source: SourceSpec(kind: .still, fileName: "source.jpg", pixelWidth: image.width, pixelHeight: image.height))
             try save(project)
-            saveThumbnail(image, for: id)
+            saveThumbnail(assets.proxy ?? image, for: id)
             return (project, assets)
         } catch {
             try? fm.removeItem(at: folderURL(for: id))
@@ -323,6 +323,8 @@ final class ProjectStore {
         }
         assets.subjectMask = ProjectStore.readMask(fileURL("subject.png", in: id))
         assets.embeddedDepth = ProjectStore.readMask(fileURL("depth.png", in: id))
+        assets.peopleMask = ProjectStore.readMask(fileURL("people.png", in: id))
+        assets = assets.addingProxy()
         if let audio = project.audio {
             let url = fileURL(audio.fileName, in: id)
             if fm.fileExists(atPath: url.path) { assets.audioURL = url }
@@ -359,6 +361,13 @@ final class ProjectStore {
         }
         if let depth, let image = depth.cgImage, let data = ProjectStore.encode(image, type: "public.png", quality: 1) {
             try? data.write(to: fileURL("depth.png", in: id), options: .atomic)
+        }
+    }
+
+    /// Stores the people found in the photo so they are not searched for again on the next open.
+    func savePeopleMask(_ mask: MaskBuffer, for id: UUID) {
+        if let image = mask.cgImage, let data = ProjectStore.encode(image, type: "public.png", quality: 1) {
+            try? data.write(to: fileURL("people.png", in: id), options: .atomic)
         }
     }
 

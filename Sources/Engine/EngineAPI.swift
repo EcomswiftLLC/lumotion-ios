@@ -182,6 +182,37 @@ struct SourceAssets {
     var embeddedDepth: MaskBuffer?
     /// The person's audio file, when the project has one.
     var audioURL: URL?
+    /// A smaller copy of `still` (see `addingProxy`), used where reading the full photo would only throw detail away.
+    var proxy: CGImage?
+    /// White is a person, in photo coordinates. Used when the project keeps people still.
+    var peopleMask: MaskBuffer?
+
+    /// Long edge of the working copy made for previews.
+    static let proxyLongEdge = 1600
+
+    /// The same assets with a working copy of a large photo, so previews and thumbnails do not rescale it every time.
+    func addingProxy() -> SourceAssets {
+        guard let still, max(still.width, still.height) > SourceAssets.proxyLongEdge * 5 / 4 else { return self }
+        var next = self
+        next.proxy = SourceAssets.scaled(still, longEdge: SourceAssets.proxyLongEdge)
+        return next
+    }
+
+    /// Assets for small thumbnails: the photo is replaced by a copy of at most `longEdge` pixels.
+    func sizedForThumbnails(longEdge: Int) -> SourceAssets {
+        var next = self
+        if let picture = proxy ?? still, max(picture.width, picture.height) > longEdge {
+            next.still = SourceAssets.scaled(picture, longEdge: longEdge) ?? picture
+            next.proxy = nil
+        }
+        return next
+    }
+
+    static func scaled(_ image: CGImage, longEdge: Int) -> CGImage? {
+        let k = Double(longEdge) / Double(max(1, max(image.width, image.height)))
+        let w = max(1, Int((Double(image.width) * k).rounded())), h = max(1, Int((Double(image.height) * k).rounded()))
+        return PixelBuffer.scaled(image, width: w, height: h)?.makeCGImage()
+    }
 
     init(still: CGImage? = nil, videoURL: URL? = nil, subjectMask: MaskBuffer? = nil, embeddedDepth: MaskBuffer? = nil, audioURL: URL? = nil) {
         self.still = still

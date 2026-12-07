@@ -1,0 +1,68 @@
+import XCTest
+@testable import Lumotion
+
+/// Keeping people still, the working copy of large photos and the new project flag.
+final class PolishTests: XCTestCase {
+    private func flowing(width: Int = 160, height: Int = 120) -> Project {
+        var p = Fixture.project(width: width, height: height)
+        p.flowRegions = [FlowRegion(name: "All", strokes: [BrushStroke(points: [NPoint(0, 0.5), NPoint(1, 0.5)], radius: 0.6, feather: 0.2)],
+                                    arrows: [FlowArrow(from: NPoint(0.2, 0.5), to: NPoint(0.8, 0.5))], speed: 1, strength: 0.8, softness: 0.4)]
+        return p
+    }
+
+    /// A mask that is white in the left third of the photo.
+    private func leftThird() -> MaskBuffer {
+        let w = 160, h = 120
+        var data = [UInt8](repeating: 0, count: w * h)
+        for y in 0..<h { for x in 0..<(w / 3) { data[y * w + x] = 255 } }
+        return MaskBuffer(width: w, height: h, data: data)
+    }
+
+    func testPeopleStayStillWhileTheRestFlows() {
+        var p = flowing()
+        p.holdSubject = true
+        var assets = SourceAssets(still: Fixture.photo())
+        assets.peopleMask = leftThird()
+        let engine = RenderEngine(project: p, assets: assets)
+        let a = Fixture.rgba(Fixture.render(engine, time: 0.2, longEdge: 160))
+        let b = Fixture.rgba(Fixture.render(engine, time: 0.9, longEdge: 160))
+        XCTAssertLessThanOrEqual(Fixture.maxDiff(a, b, width: 160) { x, _ in x < 40 }, 1, "the held area moved")
+        XCTAssertGreaterThan(Fixture.meanDiff(a, b, where: { x, _ in x > 80 }, width: 160), 1, "nothing flowed")
+    }
+
+    func testHoldingIsOffWithoutTheFlag() {
+        var assets = SourceAssets(still: Fixture.photo())
+        assets.peopleMask = leftThird()
+        let engine = RenderEngine(project: flowing(), assets: assets)
+        let a = Fixture.rgba(Fixture.render(engine, time: 0.2, longEdge: 160))
+        let b = Fixture.rgba(Fixture.render(engine, time: 0.9, longEdge: 160))
+        XCTAssertGreaterThan(Fixture.meanDiff(a, b, where: { x, _ in x < 40 }, width: 160), 1)
+    }
+
+    func testAProjectSavedEarlierDoesNotHoldPeople() throws {
+        var p = Fixture.project()
+        p.holdSubject = true
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(p)) as? [String: Any])
+        object["holdSubject"] = nil
+        let old = try JSONDecoder().decode(Project.self, from: JSONSerialization.data(withJSONObject: object))
+        XCTAssertFalse(old.holdSubject)
+    }
+
+    func testTheWorkingCopyLooksLikeTheFullPhoto() throws {
+        let photo = Fixture.photo(width: 2400, height: 1800)
+        let full = SourceAssets(still: photo)
+        let withProxy = full.addingProxy()
+        XCTAssertEqual(max(try XCTUnwrap(withProxy.proxy).width, try XCTUnwrap(withProxy.proxy).height), SourceAssets.proxyLongEdge)
+        let project = Fixture.project(width: 2400, height: 1800)
+        let a = Fixture.rgba(Fixture.render(RenderEngine(project: project, assets: full), time: 0, longEdge: 360))
+        let b = Fixture.rgba(Fixture.render(RenderEngine(project: project, assets: withProxy), time: 0, longEdge: 360))
+        XCTAssertLessThan(Fixture.meanDiff(a, b), 6)
+        XCTAssertNil(SourceAssets(still: Fixture.photo()).addingProxy().proxy, "small photos need no copy")
+    }
+
+    func testAPlainPhotoIsMotionless() {
+        XCTAssertTrue(Fixture.project().isMotionless)
+        XCTAssertFalse(flowing().isMotionless)
+        XCTAssertFalse(PresetLibrary.apply("snow-globe", to: Fixture.project()).isMotionless)
+    }
+}

@@ -60,7 +60,9 @@ struct HomeView: View {
         .photosPicker(
             isPresented: $pickerShown,
             selection: $pickedItem,
-            matching: pickerMode == .photo ? .images : .videos
+            matching: pickerMode == .photo ? .images : .videos,
+            // Photos are read as they are stored: converting a large HEIC to JPEG first only made people wait.
+            preferredItemEncoding: pickerMode == .photo ? .current : .automatic
         )
         .onChangeCompat(of: pickedItem) { _, item in
             guard let item else { return }
@@ -424,11 +426,8 @@ struct HomeView: View {
         }
         switch mode {
         case .photo:
-            guard let photo = await MediaLoader.photo(from: item) else {
-                errorMessage = "Try another photo. If it is stored in iCloud, wait for it to finish downloading."
-                return
-            }
-            cover = .editor(EditorSession(source: .photo(photo)))
+            await waitForPickerToClose()
+            cover = .editor(EditorSession(source: .picked(item)))
         case .video:
             guard let url = await MediaLoader.movie(from: item) else {
                 errorMessage = "Try another video. If it is stored in iCloud, wait for it to finish downloading."
@@ -445,7 +444,17 @@ struct HomeView: View {
             errorMessage = "Lumotion can open photos and videos. Choose a JPEG, HEIC or PNG image, or an MP4 or MOV video."
             return
         }
+        await waitForPickerToClose()
         cover = .editor(EditorSession(source: source))
+    }
+
+    /// Presenting the editor while a system picker is still closing can lay it out without the status bar inset.
+    private func waitForPickerToClose() async {
+        for _ in 0..<40 {
+            let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+            guard (windows.first(where: \.isKeyWindow) ?? windows.first)?.rootViewController?.presentedViewController != nil else { return }
+            try? await Task.sleep(nanoseconds: 50_000_000)
+        }
     }
 
     private func openSample(_ sample: SampleRef) {

@@ -221,6 +221,8 @@ struct Project: Codable, Hashable, Identifiable {
     var cinemagraph: CinemagraphSettings = CinemagraphSettings()
     /// The preset this project started from, if any (see `PresetLibrary`).
     var presetID: String? = nil
+    /// Keeps any people found in the photo still while flow and effects move around them. Off in projects saved earlier.
+    var holdSubject: Bool = false
 
     init(id: UUID = UUID(), title: String, source: SourceSpec, createdAt: Date = Date()) {
         self.id = id
@@ -246,7 +248,7 @@ struct Project: Codable, Hashable, Identifiable {
     // Lenient decoding (see ProjectDecoding.swift): a file with missing or unknown fields still opens.
     enum CodingKeys: String, CodingKey {
         case schemaVersion, id, title, createdAt, modifiedAt, source, canvas, loop, flowRegions, anchors, camera, parallax
-        case livingEffects, overlays, look, texts, stickers, audio, cinemagraph, presetID
+        case livingEffects, overlays, look, texts, stickers, audio, cinemagraph, presetID, holdSubject
     }
 
     init(from decoder: Decoder) throws {
@@ -271,5 +273,16 @@ struct Project: Codable, Hashable, Identifiable {
         audio = c.opt("audio")
         cinemagraph = c.get("cinemagraph", CinemagraphSettings())
         presetID = c.opt("presetID")
+        holdSubject = c.get("holdSubject", false)
+    }
+
+    /// True when nothing in the picture changes over the loop, so there is nothing to redraw while the clock runs.
+    var isMotionless: Bool {
+        source.kind == .still && camera.kind == .none && !parallax.enabled
+            && !flowRegions.contains { $0.enabled && $0.isPainted && $0.hasDirection }
+            && !livingEffects.contains { $0.enabled && $0.strength > 0 }
+            && !overlays.contains { $0.enabled && $0.intensity > 0 }
+            && texts.isEmpty && stickers.isEmpty
+            && look.flicker.amount <= 0 && !(look.animatedGrain && look.adjust.grain > 0)
     }
 }

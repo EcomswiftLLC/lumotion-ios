@@ -56,7 +56,7 @@ final class RenderEngine {
         d.look = combine(digest(p.look.filter), digest(p.look.intensity), digest(p.look.adjust))
         d.anchors = digest(p.anchors)
         d.depth = combine(digest(p.parallax.depthSource), digest(p.parallax.depthStrokes), digest(p.parallax.invertDepth))
-        d.flows = p.flowRegions.map { combine(digest($0.strokes), digest($0.arrows), digest($0.softness)) }
+        d.flows = p.flowRegions.map { combine(digest($0.strokes), digest($0.arrows), digest($0.softness), p.holdSubject ? 1 : 0) }
         d.brushes = p.livingEffects.map { digest($0.brush) }
         d.cinemaMask = digest(p.cinemagraph.maskStrokes)
         d.cinemaStill = digest(p.cinemagraph.stillTime)
@@ -261,8 +261,17 @@ final class RenderEngine {
 
     // MARK: Components
 
+    /// The photo to compose from: the working copy when it has enough detail for this size, else the full photo.
+    private static func picture(_ s: Snapshot, _ w: Int, _ h: Int) -> CGImage? {
+        guard let proxy = s.assets.proxy else { return s.assets.still }
+        let mapping = FrameMapping(canvas: s.project.canvas, sourceAspect: s.project.source.aspect)
+        let rect = CanvasCompose.photoRect(mapping: mapping, width: w, height: h)
+        let enough = Double(max(proxy.width, proxy.height)) >= Double(max(rect.width, rect.height)) * 1.4
+        return enough ? proxy : s.assets.still
+    }
+
     private func canvasBase(_ s: Snapshot, _ w: Int, _ h: Int) -> PixelBuffer? {
-        guard let still = s.assets.still else { return nil }
+        guard let still = RenderEngine.picture(s, w, h) else { return nil }
         let key = MemoKey(tag: "base", a: s.version, b: s.digests.canvas, w: w, h: h)
         let buffer: PixelBuffer = memo.get(key, cost: { $0.byteCount }) {
             CanvasCompose.compose(image: still, canvas: s.project.canvas, sourceAspect: s.project.source.aspect, width: w, height: h)
@@ -330,10 +339,33 @@ final class RenderEngine {
     private func flowField(_ s: Snapshot, _ index: Int, _ w: Int, _ h: Int) -> FlowField? {
         let region = s.project.flowRegions[index]
         let key = MemoKey(tag: "flow", a: s.digests.flows[index], b: s.digests.canvas, w: w, h: h)
+        let hold = s.project.holdSubject ? peopleField(s, w, h) : nil
         let box: Boxed<FlowField> = memo.get(key, cost: { $0.value?.byteCost ?? 16 }) {
-            Boxed(value: FlowField.bake(region: region, mapping: FrameMapping(project: s.project), sourceAspect: s.project.source.aspect, canvasW: w, canvasH: h))
+            Boxed(value: FlowField.bake(region: region, mapping: FrameMapping(project: s.project), sourceAspect: s.project.source.aspect,
+                                        canvasW: w, canvasH: h, hold: hold))
         }
         return box.value
+    }
+
+    /// People in canvas space, slightly widened so no movement touches their outline. Nil when none were found.
+    private func peopleField(_ s: Snapshot, _ w: Int, _ h: Int) -> FloatField? {
+        guard let people = s.assets.peopleMask else { return nil }
+        let key = MemoKey(tag: "people", a: s.version, b: s.digests.canvas, w: w, h: h)
+        let field: FloatField = memo.get(key, cost: { $0.byteCost }) {
+            let work = StrokeRaster.size(aspect: Double(w) / Double(max(1, h)), longEdge: 384)
+            let canvas = StrokeRaster.toCanvas(people, mapping: FrameMapping(project: s.project), width: work.width, height: work.height)
+            let out = FloatField(mask: StrokeRaster.blur(canvas, radius: max(1, work.width / 128), passes: 2))
+            for i in 0..<(out.w * out.h) { out.data[i] = min(1, out.data[i] * 1.8) }
+            return out
+        }
+        return field
+    }
+
+    /// The local average colour of the picture the flow reads from. For a photo it is the same in every frame.
+    private func flowMean(_ s: Snapshot, base: PixelBuffer, _ w: Int, _ h: Int) -> PixelBuffer {
+        if s.project.source.kind == .video { return GeometryStage.blurredSmall(base) }
+        let key = MemoKey(tag: "mean", a: s.version, b: combine(s.digests.canvas, s.digests.look), w: w, h: h)
+        return memo.get(key, cost: { $0.byteCount }) { GeometryStage.blurredSmall(base) }
     }
 
     private func strokeField(_ strokes: [BrushStroke], digest d: Int, _ s: Snapshot, tag: String, _ w: Int, _ h: Int) -> FloatField? {
@@ -451,10 +483,13 @@ final class RenderEngine {
         var scratch: PixelBuffer?
 
         // 1. Flow regions
+        var mean: PixelBuffer?
         for (i, region) in project.flowRegions.enumerated() where region.enabled && region.isPainted && region.hasDirection {
             guard let field = flowField(s, i, w, h) else { continue }
             let c = RenderEngine.flowCycles(speed: region.speed, loop: loop)
-            FlowApply.apply(field: field, region: region, src: base, dst: cur, phase: p, cycles: c.k, cycleScale: c.scale)
+            let average = mean ?? flowMean(s, base: base, w, h)
+            mean = average
+            FlowApply.apply(field: field, region: region, src: base, mean: average, dst: cur, phase: p, cycles: c.k, cycleScale: c.scale)
             if cancelled() { return nil }
         }
 
@@ -471,6 +506,9 @@ final class RenderEngine {
         // 3. Anchors hold their original pixels
         if !project.anchors.isEmpty, let anchor = strokeField(project.anchors, digest: s.digests.anchors, s, tag: "anchor", w, h) {
             PixelOps.blend(cur, with: base, mask: anchor)
+        }
+        if project.holdSubject, let people = peopleField(s, w, h) {
+            PixelOps.blend(cur, with: base, mask: people)
         }
 
         // 4. Camera and parallax
