@@ -41,7 +41,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p build
-          DEST=$(xcrun simctl list devices available | grep -E "iPhone 1[6-9] Pro" | head -1 | sed -E 's/^ *(.*) \(([0-9A-F-]{36})\).*//')
+          DEST=$(xcrun simctl list devices available | grep -E "iPhone 1[6-9] Pro" | head -1 | sed -E 's/^ *(.*) \(([0-9A-F-]{36})\).*/\2/')
           xcrun simctl boot "$DEST" || true
           xcrun simctl bootstatus "$DEST" -b || true
           xcodebuild test -project Lumotion.xcodeproj -scheme Lumotion -destination "id=$DEST" -only-testing:LumotionUITests/ImportLayoutUITests -resultBundlePath build/layout.xcresult CODE_SIGNING_ALLOWED=NO | tee build/layout.log | grep -E "LAYOUT |error:|Test Case|Executed|TEST " | tail -n 60
