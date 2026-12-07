@@ -27,7 +27,7 @@ final class ImportLayoutUITests: XCTestCase {
         print("LAYOUT \(name) exportMinY=\(export.frame.minY) closeMinY=\(close.frame.minY) window=\(app.windows.firstMatch.frame.height)")
         // On a phone the status bar is at least 44 points tall, on an iPad about 24.
         let statusBar: CGFloat = app.windows.firstMatch.frame.width < 600 ? 44 : 20
-        XCTAssertGreaterThanOrEqual(export.frame.minY, statusBar, "\(name): Export is under the status bar")
+        XCTAssertGreaterThanOrEqual(export.frame.minY, statusBar + 8, "\(name): Export crowds the status bar")
         XCTAssertGreaterThanOrEqual(close.frame.minY, statusBar, "\(name): Close is under the status bar")
         XCTAssertTrue(export.isHittable, "\(name): Export cannot be tapped")
     }

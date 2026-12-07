@@ -63,7 +63,9 @@ struct EditorScaffold<TopBar: View, CanvasArea: View, Transport: View, Panel: Vi
             // bar inset, which puts the top bar behind the clock and battery. Make up whatever is missing.
             let missingTop = max(0, windowTopInset - geo.frame(in: .global).minY)
             VStack(spacing: 0) {
-                topBar()
+                // Air between the status bar and the buttons, so Export never crowds the battery and Wi-Fi icons.
+                // A phone on its side has no status bar and needs the height.
+                topBar().padding(.top, windowTopInset > 0 ? 8 : 0)
                 if wide {
                     HStack(spacing: 0) {
                         stage
