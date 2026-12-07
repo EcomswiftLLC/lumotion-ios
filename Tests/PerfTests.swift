@@ -45,10 +45,16 @@ final class PerfTests: XCTestCase {
         }
 
         let waterfall = PresetLibrary.apply("waterfall", to: made.project)
-        let exporter = Exporter(project: waterfall, assets: assets)
-        let start = Date()
-        let url = try await exporter.exportMP4(codec: .h264, size: .p1080)
-        report("export1080-waterfall", Date().timeIntervalSince(start))
-        try? FileManager.default.removeItem(at: url)
+        defer { Exporter.lanesForTesting = nil }
+        for _ in 0..<3 {
+            for lanes in [1, 3] {
+                Exporter.lanesForTesting = lanes
+                let exporter = Exporter(project: waterfall, assets: assets)
+                let start = Date()
+                let url = try await exporter.exportMP4(codec: .h264, size: .p1080)
+                report("export1080-waterfall-lanes\(lanes)", Date().timeIntervalSince(start))
+                try? FileManager.default.removeItem(at: url)
+            }
+        }
     }
 }
