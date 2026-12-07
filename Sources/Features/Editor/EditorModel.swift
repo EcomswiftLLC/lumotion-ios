@@ -104,6 +104,7 @@ final class EditorModel: ObservableObject {
     private var loopEdge = 0
     private var loopGeneration = 0
     private var shownSlot = -1
+    private var lastEdit: CFTimeInterval = 0
     private var memoryCancellable: AnyCancellable?
     private var loopBudget: Int = {
         let ram = Int(min(ProcessInfo.processInfo.physicalMemory, UInt64(Int.max / 4)))
@@ -193,6 +194,7 @@ final class EditorModel: ObservableObject {
         syncAudioAsset()
         engine.update(project: project)
         dropLoopFrames()
+        lastEdit = CACurrentMediaTime()
         ensureMasks()
         let length = project.loop.clampedDuration
         if time >= length { time = 0 }
@@ -375,8 +377,22 @@ final class EditorModel: ObservableObject {
         shownSlot = -1
     }
 
+    /// The size the loop is kept at: the full preview size, or a little smaller when the whole loop would not fit.
+    private var loopLongEdge: Int {
+        let size = RenderEngine.canvasSize(for: project, longEdge: RenderQuality.preview.longEdge)
+        let whole = size.width * size.height * 4 * slotCount
+        guard whole > loopBudget else { return RenderQuality.preview.longEdge }
+        let fitting = Double(RenderQuality.preview.longEdge) * (Double(loopBudget) / Double(whole)).squareRoot()
+        return max(540, Int(fitting) - 2)
+    }
+
     /// Shows the frame for the current time from the cache, or renders it. Spare time fills in the frames still missing.
     private func playLoopFrame() {
+        // While a control is being dragged, speed matters more than detail and nothing is worth keeping yet.
+        if CACurrentMediaTime() - lastEdit < 0.4 {
+            if !renderInFlight { renderNow() }
+            return
+        }
         let count = slotCount
         let slot = min(count - 1, max(0, Int(time / max(duration, 0.2) * Double(count))))
         if let cached = loopFrames[slot] {
@@ -405,8 +421,10 @@ final class EditorModel: ObservableObject {
         let engine = self.engine
         let generation = loopGeneration
         let at = Double(slot) / Double(slotCount) * duration
+        // Always sharp: a frame that is slow to draw is drawn once and then replayed.
+        let quality = RenderQuality(longEdge: loopLongEdge)
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let image = engine.previewFrame(time: at)
+            let image = engine.renderFrame(time: at, quality: quality)
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
                     guard let self else { return }
