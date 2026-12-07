@@ -135,13 +135,6 @@ struct Pix4 {
 /// picture use the nearest edge pixel.
 @inline(__always)
 func bilinear(_ src: UnsafePointer<UInt8>, _ w: Int, _ h: Int, _ x: Float, _ y: Float) -> Pix4 {
-    let v = bilinear4(src, w, h, x, y)
-    return Pix4(b: v.x, g: v.y, r: v.z, a: v.w)
-}
-
-/// `bilinear` with the four channels (B, G, R, A) handled together, which is several times faster than one at a time.
-@inline(__always)
-func bilinear4(_ src: UnsafePointer<UInt8>, _ w: Int, _ h: Int, _ x: Float, _ y: Float) -> SIMD4<Float> {
     let cx = min(max(x, 0), Float(w - 1))
     let cy = min(max(y, 0), Float(h - 1))
     let x0 = Int(cx)
@@ -150,26 +143,85 @@ func bilinear4(_ src: UnsafePointer<UInt8>, _ w: Int, _ h: Int, _ x: Float, _ y:
     let y1 = min(y0 + 1, h - 1)
     let fx = cx - Float(x0)
     let fy = cy - Float(y0)
-    let raw = UnsafeRawPointer(src)
-    let p00 = SIMD4<Float>(raw.load(fromByteOffset: (y0 * w + x0) * 4, as: SIMD4<UInt8>.self))
-    let p10 = SIMD4<Float>(raw.load(fromByteOffset: (y0 * w + x1) * 4, as: SIMD4<UInt8>.self))
-    let p01 = SIMD4<Float>(raw.load(fromByteOffset: (y1 * w + x0) * 4, as: SIMD4<UInt8>.self))
-    let p11 = SIMD4<Float>(raw.load(fromByteOffset: (y1 * w + x1) * 4, as: SIMD4<UInt8>.self))
-    let top = p00 + (p10 - p00) * fx
-    let bottom = p01 + (p11 - p01) * fx
-    return top + (bottom - top) * fy
+    let i00 = (y0 * w + x0) * 4
+    let i10 = (y0 * w + x1) * 4
+    let i01 = (y1 * w + x0) * 4
+    let i11 = (y1 * w + x1) * 4
+    let w00 = (1 - fx) * (1 - fy)
+    let w10 = fx * (1 - fy)
+    let w01 = (1 - fx) * fy
+    let w11 = fx * fy
+    return Pix4(
+        b: Float(src[i00]) * w00 + Float(src[i10]) * w10 + Float(src[i01]) * w01 + Float(src[i11]) * w11,
+        g: Float(src[i00 + 1]) * w00 + Float(src[i10 + 1]) * w10 + Float(src[i01 + 1]) * w01 + Float(src[i11 + 1]) * w11,
+        r: Float(src[i00 + 2]) * w00 + Float(src[i10 + 2]) * w10 + Float(src[i01 + 2]) * w01 + Float(src[i11 + 2]) * w11,
+        a: Float(src[i00 + 3]) * w00 + Float(src[i10 + 3]) * w10 + Float(src[i01 + 3]) * w01 + Float(src[i11 + 3]) * w11)
 }
 
-/// One pixel, rounded and clamped, as bytes.
+// The moving effects sample millions of pixels a frame, so they work in whole numbers: the four channels of a pixel are
+// spread into four 16-bit lanes of one UInt64 and mixed together, with weights in 256ths. `src` must hold whole 4-byte
+// pixels, as every PixelBuffer does.
+
 @inline(__always)
-func bytes4(_ v: SIMD4<Float>) -> SIMD4<UInt8> {
-    let c = (v + 0.5).clamped(lowerBound: SIMD4<Float>(repeating: 0), upperBound: SIMD4<Float>(repeating: 255))
-    return SIMD4<UInt8>(c, rounding: .towardZero)
+private func spreadLanes(_ pixel: UInt32) -> UInt64 {
+    let v = UInt64(pixel)
+    return (v & 0x00FF_00FF) | ((v & 0xFF00_FF00) << 24)
 }
 
+@inline(__always)
+private func mixLanes(_ a: UInt64, _ b: UInt64, _ t: UInt64) -> UInt64 {
+    ((a &* (256 &- t) &+ b &* t &+ 0x0080_0080_0080_0080) >> 8) & 0x00FF_00FF_00FF_00FF
+}
+
+@inline(__always)
+private func bilinearLanes(_ src: UnsafePointer<UInt8>, _ w: Int, _ h: Int, _ x: Float, _ y: Float) -> UInt64 {
+    let cx = min(max(x, 0), Float(w - 1))
+    let cy = min(max(y, 0), Float(h - 1))
+    let x0 = Int(cx)
+    let y0 = Int(cy)
+    let x1 = min(x0 + 1, w - 1)
+    let y1 = min(y0 + 1, h - 1)
+    let tx = UInt64(truncatingIfNeeded: Int((cx - Float(x0)) * 256 + 0.5))
+    let ty = UInt64(truncatingIfNeeded: Int((cy - Float(y0)) * 256 + 0.5))
+    let raw = UnsafeRawPointer(src)
+    let row0 = y0 * w, row1 = y1 * w
+    let top = mixLanes(spreadLanes(raw.load(fromByteOffset: (row0 + x0) * 4, as: UInt32.self)),
+                       spreadLanes(raw.load(fromByteOffset: (row0 + x1) * 4, as: UInt32.self)), tx)
+    let bottom = mixLanes(spreadLanes(raw.load(fromByteOffset: (row1 + x0) * 4, as: UInt32.self)),
+                          spreadLanes(raw.load(fromByteOffset: (row1 + x1) * 4, as: UInt32.self)), tx)
+    return mixLanes(top, bottom, ty)
+}
+
+/// `bilinear` giving the finished 4-byte pixel, for plain resampling.
+@inline(__always)
+func bilinearPixel(_ src: UnsafePointer<UInt8>, _ w: Int, _ h: Int, _ x: Float, _ y: Float) -> UInt32 {
+    let v = bilinearLanes(src, w, h, x, y)
+    return UInt32(truncatingIfNeeded: (v & 0x00FF_00FF) | ((v >> 24) & 0xFF00_FF00))
+}
+
+/// `bilinear` giving the four channels (B, G, R, A) as one vector, for effects that go on to change the colour.
+@inline(__always)
+func bilinear4(_ src: UnsafePointer<UInt8>, _ w: Int, _ h: Int, _ x: Float, _ y: Float) -> SIMD4<Float> {
+    let v = bilinearLanes(src, w, h, x, y)
+    return SIMD4<Float>(Float(Int32(truncatingIfNeeded: v & 0xFF)),
+                        Float(Int32(truncatingIfNeeded: (v >> 32) & 0xFF)),
+                        Float(Int32(truncatingIfNeeded: (v >> 16) & 0xFF)),
+                        Float(Int32(truncatingIfNeeded: (v >> 48) & 0xFF)))
+}
+
+/// The pixel at a byte offset as floats (B, G, R, A).
+@inline(__always)
+func load4(_ src: UnsafePointer<UInt8>, _ offset: Int) -> SIMD4<Float> {
+    SIMD4<Float>(Float(src[offset]), Float(src[offset + 1]), Float(src[offset + 2]), Float(src[offset + 3]))
+}
+
+/// Writes one pixel, rounded and clamped, at a byte offset.
 @inline(__always)
 func store4(_ dst: UnsafeMutablePointer<UInt8>, _ offset: Int, _ v: SIMD4<Float>) {
-    UnsafeMutableRawPointer(dst).storeBytes(of: bytes4(v), toByteOffset: offset, as: SIMD4<UInt8>.self)
+    dst[offset] = clamp255(v.x)
+    dst[offset + 1] = clamp255(v.y)
+    dst[offset + 2] = clamp255(v.z)
+    dst[offset + 3] = clamp255(v.w)
 }
 
 /// Bilinear sample of a one-channel float field stored row by row.

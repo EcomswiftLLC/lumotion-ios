@@ -274,7 +274,7 @@ enum GeometryStage {
         let out = PixelBuffer(width: w, height: h)
         let blurred: PixelBuffer? = (edge == .blur && map.depth != nil) ? blurredSmall(src) : nil
         let srcPtr = UnsafePointer<UInt8>(src.data)
-        let outPtr = out.data
+        let outRaw = UnsafeMutableRawPointer(out.data)
         let wf = Float(w - 1), hf = Float(h - 1)
         let bw = blurred?.width ?? 1, bh = blurred?.height ?? 1
         let blurPtr: UnsafePointer<UInt8>? = blurred.map { UnsafePointer<UInt8>($0.data) }
@@ -282,17 +282,17 @@ enum GeometryStage {
             for y in ra..<rb {
                 for x in 0..<w {
                     var (sx, sy) = map.map(Float(x), Float(y))
-                    var px: SIMD4<Float>
+                    let px: UInt32
                     let outside = sx < -0.5 || sy < -0.5 || sx > wf + 0.5 || sy > hf + 0.5
                     if outside && edge == .mirror {
                         sx = reflect(sx, Float(w)); sy = reflect(sy, Float(h))
-                        px = bilinear4(srcPtr, w, h, sx, sy)
+                        px = bilinearPixel(srcPtr, w, h, sx, sy)
                     } else if outside, edge == .blur, let bp = blurPtr {
-                        px = bilinear4(bp, bw, bh, (sx + 0.5) / 8 - 0.5, (sy + 0.5) / 8 - 0.5)
+                        px = bilinearPixel(bp, bw, bh, (sx + 0.5) / 8 - 0.5, (sy + 0.5) / 8 - 0.5)
                     } else {
-                        px = bilinear4(srcPtr, w, h, sx, sy)
+                        px = bilinearPixel(srcPtr, w, h, sx, sy)
                     }
-                    store4(outPtr, (y * w + x) * 4, px)
+                    outRaw.storeBytes(of: px, toByteOffset: (y * w + x) * 4, as: UInt32.self)
                 }
             }
         }

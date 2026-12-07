@@ -30,6 +30,29 @@ final class FloatField {
     }
 }
 
+/// Where one point falls in a field, worked out once and then used to read every field of that size.
+struct FieldTap {
+    private let i00: Int, i10: Int, i01: Int, i11: Int
+    private let fx: Float, fy: Float
+
+    @inline(__always)
+    init(u: Float, v: Float, width w: Int, height h: Int) {
+        let cx = min(max(u * Float(w) - 0.5, 0), Float(w - 1))
+        let cy = min(max(v * Float(h) - 0.5, 0), Float(h - 1))
+        let x0 = Int(cx), y0 = Int(cy)
+        let x1 = min(x0 + 1, w - 1), y1 = min(y0 + 1, h - 1)
+        fx = cx - Float(x0); fy = cy - Float(y0)
+        i00 = y0 * w + x0; i10 = y0 * w + x1; i01 = y1 * w + x0; i11 = y1 * w + x1
+    }
+
+    @inline(__always)
+    func read(_ f: UnsafeMutablePointer<Float>) -> Float {
+        let top = f[i00] + (f[i10] - f[i00]) * fx
+        let bottom = f[i01] + (f[i11] - f[i01]) * fx
+        return top + (bottom - top) * fy
+    }
+}
+
 /// A painted flow region baked into canvas space at working resolution: how much each pixel is affected, which way it
 /// flows, and the fixed timing variation that keeps the movement from pulsing everywhere at once.
 final class FlowField {
@@ -166,11 +189,12 @@ enum FlowApply {
                 for x in x0...x1 {
                     let fx = Float(x)
                     let u = (fx + 0.5) * invW
-                    let m = mask.sample(u: u, v: v)
+                    let tap = FieldTap(u: u, v: v, width: mask.w, height: mask.h)
+                    let m = tap.read(mask.data)
                     if m < 0.004 { continue }
-                    let ddx = fdx.sample(u: u, v: v)
-                    let ddy = fdy.sample(u: u, v: v)
-                    var f0 = t + timing.sample(u: u, v: v)
+                    let ddx = tap.read(fdx.data)
+                    let ddy = tap.read(fdy.data)
+                    var f0 = t + tap.read(timing.data)
                     f0 -= f0.rounded(.down)
                     let f1 = f0 >= 0.5 ? f0 - 0.5 : f0 + 0.5
                     let w0 = 1 - abs(1 - 2 * f0)
@@ -178,7 +202,7 @@ enum FlowApply {
                     // The movement eases out towards the edge of the painted area.
                     let taper = smoothstep(0, 0.7, m)
                     let reach = amplitude * (0.2 + 0.8 * taper)
-                    let side = amplitude * 0.05 * taper * sin(theta + ripple.sample(u: u, v: v))
+                    let side = amplitude * 0.05 * taper * sin(theta + tap.read(ripple.data))
                     let o0 = (f0 - 0.5) * reach
                     let o1 = (f1 - 0.5) * reach
                     var ax = -ddx * o0 - ddy * side, ay = -ddy * o0 + ddx * side
@@ -200,7 +224,7 @@ enum FlowApply {
                     let i = (y * w + x) * 4
                     let cover = min(1, m * 2)
                     if cover < 1 {
-                        let under = SIMD4<Float>(UnsafeRawPointer(dstPtr).load(fromByteOffset: i, as: SIMD4<UInt8>.self))
+                        let under = load4(dstPtr, i)
                         out = under + (out - under) * cover
                     }
                     store4(dstPtr, i, out)

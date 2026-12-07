@@ -88,4 +88,24 @@ final class PolishTests: XCTestCase {
         XCTAssertFalse(flowing().isMotionless)
         XCTAssertFalse(PresetLibrary.apply("snow-globe", to: Fixture.project()).isMotionless)
     }
+
+    /// The whole-number sampler the effects use must give the colours of the plain one.
+    func testFastSamplingMatchesPlainSampling() {
+        let w = 17, h = 11
+        let buffer = PixelBuffer(width: w, height: h)
+        for i in 0..<buffer.byteCount { buffer.data[i] = UInt8(truncatingIfNeeded: hash3(i, 3, 5)) }
+        var rng = SplitMix(seed: 9)
+        for _ in 0..<2000 {
+            let x = Float(rng.range(-2, Double(w) + 1)), y = Float(rng.range(-2, Double(h) + 1))
+            let plain = bilinear(buffer.data, w, h, x, y)
+            let fast = bilinear4(buffer.data, w, h, x, y)
+            let packed = bilinearPixel(buffer.data, w, h, x, y)
+            for (c, expected) in [plain.b, plain.g, plain.r, plain.a].enumerated() {
+                XCTAssertEqual(fast[c], expected, accuracy: 2)
+                XCTAssertEqual(Float((packed >> (8 * UInt32(c))) & 0xFF), fast[c])
+            }
+        }
+        let exact = bilinearPixel(buffer.data, w, h, 5, 4)
+        for c in 0..<4 { XCTAssertEqual(UInt8(truncatingIfNeeded: exact >> (8 * UInt32(c))), buffer.data[(4 * w + 5) * 4 + c]) }
+    }
 }
