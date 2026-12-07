@@ -7,6 +7,7 @@ on:
 
 jobs:
   perf:
+    if: contains(github.event.head_commit.message, '[perf]')
     runs-on: macos-26
     timeout-minutes: 45
     steps:
@@ -23,3 +24,37 @@ jobs:
           mkdir -p build
           DEST=$(xcrun simctl list devices available | grep -E "iPhone 1[5-9]" | head -1 | sed -E 's/^ *(.*) \(([0-9A-F-]{36})\).*/\2/')
           TEST_RUNNER_LM_PERF=1 xcodebuild test -project Lumotion.xcodeproj -scheme Lumotion -destination "id=$DEST" -only-testing:LumotionTests/PerfTests SWIFT_OPTIMIZATION_LEVEL=-O CODE_SIGNING_ALLOWED=NO | tee build/perf.log | grep -E "^PERF |error:|Executed|TEST " | tail -n 80
+
+  layout:
+    if: contains(github.event.head_commit.message, '[layout]')
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Editor top bar after adding a photo
+        run: |
+          set -o pipefail
+          mkdir -p build
+          DEST=$(xcrun simctl list devices available | grep -E "iPhone 1[6-9] Pro" | head -1 | sed -E 's/^ *(.*) \(([0-9A-F-]{36})\).*//')
+          xcrun simctl boot "$DEST" || true
+          xcrun simctl bootstatus "$DEST" -b || true
+          xcodebuild test -project Lumotion.xcodeproj -scheme Lumotion -destination "id=$DEST" -only-testing:LumotionUITests/ImportLayoutUITests -resultBundlePath build/layout.xcresult CODE_SIGNING_ALLOWED=NO | tee build/layout.log | grep -E "LAYOUT |error:|Test Case|Executed|TEST " | tail -n 60
+      - name: Export screenshots
+        if: always()
+        run: |
+          mkdir -p shots-layout
+          xcrun xcresulttool export attachments --path build/layout.xcresult --output-path shots-layout || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: layout
+          path: |
+            shots-layout
+            build/layout.log
+          if-no-files-found: ignore
