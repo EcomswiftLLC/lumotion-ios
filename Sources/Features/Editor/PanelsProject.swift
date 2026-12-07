@@ -40,6 +40,12 @@ struct PresetsPanel: View {
                 }
                 if let id = model.project.presetID, let info = PresetLibrary.info(for: id) {
                     PanelNote(text: info.summary)
+                    ParamDial(title: "Motion speed", value: model.binding(\.loop.speed), range: 0.25...4, defaultValue: 1, unit: "x", decimals: 2)
+                    PanelButton(title: "Remove preset", symbol: "xmark") {
+                        model.mutate { $0 = PresetLibrary.remove(from: $0) }
+                        model.selectedFlow = nil
+                        model.paintTarget = nil
+                    }
                 }
             }
         }

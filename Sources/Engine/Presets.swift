@@ -159,6 +159,21 @@ enum PresetLibrary {
         return p
     }
 
+    /// Takes the motion, weather, camera and look off again. Source, canvas, text, stickers, audio and title are kept.
+    static func remove(from base: Project) -> Project {
+        var p = base
+        p.flowRegions = []
+        p.anchors = []
+        p.camera = CameraMotion()
+        p.parallax = ParallaxSettings()
+        p.livingEffects = []
+        p.overlays = []
+        p.look = Look()
+        p.holdSubject = false
+        p.presetID = nil
+        return p
+    }
+
     // MARK: Default flow areas
 
     /// A horizontal band across the frame. `y` is the centre and `height` the thickness, both as a share of the frame height.

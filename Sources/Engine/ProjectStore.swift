@@ -31,6 +31,8 @@ final class ProjectStore {
 
     let rootURL: URL
     private let lock = NSLock()
+    private let pendingWrites = DispatchGroup()
+    private var failedWrites = Set<UUID>()
     /// Projects deleted during this run: `save` refuses them, so a late autosave cannot bring a deleted project back.
     private var deleted = Set<UUID>()
     /// Projects whose file on disk was already checked for data this build would lose (see `save`).
@@ -206,14 +208,29 @@ final class ProjectStore {
 
     /// Creates a project from a decoded photo. `originalData` (the file the photo came from) is only used to read the
     /// depth that portrait photos carry. The photo is stored as a JPEG copy inside the project folder.
-    func createPhotoProject(image: CGImage, originalData: Data?, title: String?) throws -> (project: Project, assets: SourceAssets) {
+    /// With `writeInBackground` the call returns before the JPEG copy is on disk, so the editor can open at once;
+    /// reading the project's files waits for it (see `waitForPendingWrites`).
+    func createPhotoProject(image: CGImage, originalData: Data?, title: String?,
+                            writeInBackground: Bool = false) throws -> (project: Project, assets: SourceAssets) {
         let id = UUID()
         try fm.createDirectory(at: folderURL(for: id), withIntermediateDirectories: true)
         do {
-            guard let jpeg = ProjectStore.encode(image, type: "public.jpeg", quality: 0.95) else {
-                throw EngineError.failed("This photo could not be saved.")
+            let target = fileURL("source.jpg", in: id)
+            let writePhoto = {
+                guard let jpeg = ProjectStore.encode(image, type: "public.jpeg", quality: 0.95) else {
+                    throw EngineError.failed("This photo could not be saved.")
+                }
+                try jpeg.write(to: target, options: .atomic)
             }
-            try jpeg.write(to: fileURL("source.jpg", in: id), options: .atomic)
+            if writeInBackground {
+                pendingWrites.enter()
+                DispatchQueue.global(qos: .userInitiated).async { [self] in
+                    defer { pendingWrites.leave() }
+                    do { try writePhoto() } catch { markWriteFailed(id) }
+                }
+            } else {
+                try writePhoto()
+            }
             var assets = SourceAssets(still: image).addingProxy()
             if let data = originalData, let depth = MaskProvider.embeddedDepth(fromImageData: data) {
                 assets.embeddedDepth = depth
@@ -228,6 +245,20 @@ final class ProjectStore {
             try? fm.removeItem(at: folderURL(for: id))
             throw error
         }
+    }
+
+    /// Blocks until photo copies still being written are on disk.
+    func waitForPendingWrites() { pendingWrites.wait() }
+
+    /// True when the project's photo copy could not be written, so it will not open again.
+    func photoWriteFailed(_ id: UUID) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        return failedWrites.contains(id)
+    }
+
+    private func markWriteFailed(_ id: UUID) {
+        lock.lock(); defer { lock.unlock() }
+        failedWrites.insert(id)
     }
 
     /// Creates a cinemagraph project from a video file. The video is copied into the project folder.
@@ -306,6 +337,7 @@ final class ProjectStore {
 
     /// Decodes the source photo or video reference and cached masks for a project.
     func loadAssets(for project: Project) throws -> SourceAssets {
+        waitForPendingWrites()
         let id = project.id
         let sourceURL = fileURL(project.source.fileName, in: id)
         guard fm.fileExists(atPath: sourceURL.path) else {
@@ -404,6 +436,7 @@ final class ProjectStore {
 
     /// Copies a project, including its files, under a new id with "copy" appended to the title.
     func duplicate(id: UUID) throws -> Project {
+        waitForPendingWrites()
         var project = try load(id: id)
         let newID = UUID()
         try fm.copyItem(at: folderURL(for: id), to: folderURL(for: newID))
@@ -429,6 +462,7 @@ final class ProjectStore {
 
     /// Deletes the project folder.
     func delete(id: UUID) throws {
+        waitForPendingWrites()
         lock.lock(); defer { lock.unlock() }
         deleted.insert(id)
         let folder = folderURL(for: id)

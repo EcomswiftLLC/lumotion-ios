@@ -60,6 +60,29 @@ final class PolishTests: XCTestCase {
         XCTAssertNil(SourceAssets(still: Fixture.photo()).addingProxy().proxy, "small photos need no copy")
     }
 
+    func testRemovingAPresetLeavesAStillPhoto() {
+        let applied = PresetLibrary.apply("waterfall", to: Fixture.project())
+        let removed = PresetLibrary.remove(from: applied)
+        XCTAssertTrue(removed.isMotionless)
+        XCTAssertNil(removed.presetID)
+        XCTAssertFalse(removed.holdSubject)
+    }
+
+    func testAProjectCreatedWithABackgroundWriteOpensAgain() throws {
+        let store = ProjectStore(rootURL: Fixture.tempFolder(self))
+        let made = try store.createPhotoProject(image: Fixture.photo(width: 800, height: 600), originalData: nil, title: nil, writeInBackground: true)
+        let assets = try store.loadAssets(for: made.project)
+        XCTAssertEqual(assets.still?.width, 800)
+        XCTAssertFalse(store.photoWriteFailed(made.project.id))
+    }
+
+    func testExportDrawsFewerFramesAtOnceWhenTheyAreLarge() {
+        let sixGB: UInt64 = 6 * 1024 * 1024 * 1024
+        XCTAssertEqual(Exporter.renderLanes(width: 1920, height: 1440, memory: sixGB), 3)
+        XCTAssertEqual(Exporter.renderLanes(width: 3840, height: 2880, memory: sixGB), 1)
+        XCTAssertGreaterThanOrEqual(Exporter.renderLanes(width: 3840, height: 2880, memory: 1 << 30), 1)
+    }
+
     func testAPlainPhotoIsMotionless() {
         XCTAssertTrue(Fixture.project().isMotionless)
         XCTAssertFalse(flowing().isMotionless)

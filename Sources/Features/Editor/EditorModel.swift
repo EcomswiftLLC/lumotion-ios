@@ -462,7 +462,7 @@ final class EditorModel: ObservableObject {
     func saveNow() {
         do {
             try store.save(project)
-            saveFailed = false
+            saveFailed = store.photoWriteFailed(project.id)
         } catch {
             saveFailed = true
         }

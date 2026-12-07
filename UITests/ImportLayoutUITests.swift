@@ -38,7 +38,8 @@ final class ImportLayoutUITests: XCTestCase {
         // The system picker's grid items; the simulator ships with a few photos.
         let grid = app.images.matching(identifier: "PXGGridLayout-Info")
         if grid.firstMatch.waitForExistence(timeout: 20) {
-            grid.element(boundBy: 0).tap()
+            // The grid belongs to another process and reports as not hittable, so tap where it is.
+            grid.element(boundBy: 0).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         } else {
             RunLoop.current.run(until: Date().addingTimeInterval(3))
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.17, dy: 0.32)).tap()

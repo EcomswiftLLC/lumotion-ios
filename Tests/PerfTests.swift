@@ -23,8 +23,9 @@ final class PerfTests: XCTestCase {
         let store = ProjectStore(rootURL: Fixture.tempFolder(self))
 
         let photo = try XCTUnwrap(time("import-decode") { MediaLoader.decodePhoto(data, name: "Photo") })
-        let made = try time("import-create") { try store.createPhotoProject(image: photo.image, originalData: photo.data, title: nil) }
+        let made = try time("import-create") { try store.createPhotoProject(image: photo.image, originalData: photo.data, title: nil, writeInBackground: true) }
         let assets = made.assets
+        time("photo-copy-finished") { store.waitForPendingWrites() }
         time("first-frame") { _ = RenderEngine(project: made.project, assets: assets).previewFrame(time: 0) }
 
         time("thumbnails-presets") {

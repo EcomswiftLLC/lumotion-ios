@@ -61,7 +61,7 @@ final class EditorHost: ObservableObject {
         let data = photo.data
         let title: String? = photo.name == "Photo" || photo.name == "Camera" ? nil : photo.name
         return try await Task.detached(priority: .userInitiated) {
-            try store.createPhotoProject(image: image, originalData: data, title: title)
+            try store.createPhotoProject(image: image, originalData: data, title: title, writeInBackground: true)
         }.value
     }
 }

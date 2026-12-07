@@ -260,10 +260,25 @@ final class Exporter {
             throw EngineError.failed("The audio file could not be read. Mute the audio or choose another file.")
         }
 
+        // Several frames are drawn at once and written in order, which keeps every core busy.
+        let lanes = Exporter.renderLanes(width: w, height: h, memory: ProcessInfo.processInfo.physicalMemory)
+        var ready: [Int: PixelBuffer] = [:]
         for i in 0..<frames {
             if token.isCancelled { throw EngineError.cancelled }
             let time = Double(i) / Double(fps)
-            guard let frame = engine.renderBuffer(time: time, quality: quality, token: token) else {
+            if ready[i] == nil {
+                let batch = Array(i..<min(frames, i + lanes))
+                var drawn = [PixelBuffer?](repeating: nil, count: batch.count)
+                let drawnLock = NSLock()
+                DispatchQueue.concurrentPerform(iterations: batch.count) { j in
+                    autoreleasepool {
+                        let frame = engine.renderBuffer(time: Double(batch[j]) / Double(fps), quality: quality, token: token)
+                        drawnLock.lock(); drawn[j] = frame; drawnLock.unlock()
+                    }
+                }
+                for (j, index) in batch.enumerated() { ready[index] = drawn[j] }
+            }
+            guard let frame = ready.removeValue(forKey: i) else {
                 if token.isCancelled { throw EngineError.cancelled }
                 throw EngineError.failed("A frame could not be rendered. Check that the photo or video is still available.")
             }
@@ -319,6 +334,15 @@ final class Exporter {
             throw EngineError.failed("The video could not be finished: \(writer.error?.localizedDescription ?? "unknown error").")
         }
         progress?(1)
+    }
+
+    /// How many frames of `width` x `height` may be drawn at the same time: up to three, fewer when they would take
+    /// too large a share of the device's memory.
+    static func renderLanes(width: Int, height: Int, memory: UInt64) -> Int {
+        // A frame in the making holds about six pictures of its own size.
+        let perFrame = max(1, width * height * 4 * 6)
+        let budget = Int(min(memory, UInt64(Int.max / 4)) / 16)
+        return max(1, min(3, budget / perFrame))
     }
 
     // MARK: GIF

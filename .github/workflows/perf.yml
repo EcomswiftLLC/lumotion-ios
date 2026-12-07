@@ -64,3 +64,39 @@ jobs:
             shots-layout
             build/layout.log
           if-no-files-found: ignore
+
+  compare:
+    if: contains(github.event.head_commit.message, '[compare]')
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: after
+      - uses: actions/checkout@v4
+        with:
+          ref: clips-before
+          path: before
+      - name: Select Xcode
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+      - run: brew install xcodegen
+      - name: Old and new version on the same machine
+        run: |
+          DEST=$(xcrun simctl list devices available | grep -E "iPhone 1[5-9]" | head -1 | sed -E 's/^ *(.*) \(([0-9A-F-]{36})\).*/\2/')
+          xcrun simctl boot "$DEST" || true
+          xcrun simctl bootstatus "$DEST" -b || true
+          for V in before after before after; do
+            (cd $V && xcodegen generate >/dev/null && TEST_RUNNER_LM_PERF=1 xcodebuild test -project Lumotion.xcodeproj -scheme Lumotion -destination "id=$DEST" -derivedDataPath ../dd-$V -only-testing:LumotionTests/PerfTests -only-testing:LumotionTests/ClipTests SWIFT_OPTIMIZATION_LEVEL=-O CODE_SIGNING_ALLOWED=NO > ../$V.log 2>&1) || echo "$V failed"
+            grep -E "^PERF " $V.log | sed "s/^PERF /RESULT $V /" | tee -a results.txt
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compare
+          path: |
+            results.txt
+            before/build/engine-frames/clips
+            after/build/engine-frames/clips
+          if-no-files-found: ignore
