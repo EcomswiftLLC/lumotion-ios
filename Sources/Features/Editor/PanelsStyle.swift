@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - Live thumbnails
 
-/// Small pictures of the current photo with a variation applied (a look, a preset), made one after another in the background.
+/// Small pictures of the current photo with a variation applied (a look, a preset), made a few at a time in the background.
 @MainActor
 final class VariantThumbnails: ObservableObject {
     @Published private(set) var images: [String: UIImage] = [:]
@@ -17,15 +17,22 @@ final class VariantThumbnails: ObservableObject {
         images = [:]
         task = Task {
             // One small copy of the photo serves every tile; composing each from the full photo was slow.
-            let small = await Task.detached(priority: .utility) { assets.sizedForThumbnails(longEdge: 480) }.value
-            for item in items {
+            let small = await Task.detached(priority: .userInitiated) { assets.sizedForThumbnails(longEdge: 480) }.value
+            // Three at a time, so the row of tiles fills quickly without starving the preview.
+            for start in stride(from: 0, to: items.count, by: 3) {
                 if Task.isCancelled { return }
-                let made = await Task.detached(priority: .utility) { () -> CGImage? in
-                    let engine = RenderEngine(project: item.project, assets: small)
-                    return engine.renderFrame(time: time, quality: RenderQuality(longEdge: longEdge))
-                }.value
-                if Task.isCancelled { return }
-                if let made { images[item.key] = UIImage(cgImage: made) }
+                let batch = Array(items[start..<min(start + 3, items.count)])
+                let jobs = batch.map { item in
+                    Task.detached(priority: .userInitiated) { () -> CGImage? in
+                        let engine = RenderEngine(project: item.project, assets: small)
+                        return engine.renderFrame(time: time, quality: RenderQuality(longEdge: longEdge))
+                    }
+                }
+                for (item, job) in zip(batch, jobs) {
+                    let made = await job.value
+                    if Task.isCancelled { return }
+                    if let made { images[item.key] = UIImage(cgImage: made) }
+                }
             }
         }
     }

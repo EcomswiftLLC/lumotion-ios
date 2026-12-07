@@ -54,6 +54,19 @@ final class ImportLayoutUITests: XCTestCase {
         XCTAssertTrue(sample.waitForExistence(timeout: 20), "No sample photo on Home")
         sample.tap()
         checkTopBar(app, "sample-photo")
+
+        // A preset brings its speed dial and a way to take it off again.
+        let preset = app.buttons["Waterfall"].firstMatch
+        XCTAssertTrue(preset.waitForExistence(timeout: 20), "No Waterfall preset")
+        preset.tap()
+        let remove = app.buttons["Remove preset"]
+        for _ in 0..<4 where !(remove.exists && remove.isHittable) { preset.swipeUp() }
+        RunLoop.current.run(until: Date().addingTimeInterval(3))
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = "preset-applied"
+        shot.lifetime = .keepAlways
+        add(shot)
+        XCTAssertTrue(remove.exists, "No way to remove the preset")
         app.buttons["Close editor"].tap()
     }
 }

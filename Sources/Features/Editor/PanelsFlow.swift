@@ -161,7 +161,7 @@ struct FlowPanel: View {
     private var peopleDetail: String {
         if model.peopleBusy { return "Looking for people in your photo." }
         if model.project.holdSubject && model.assets.peopleMask == nil { return "No people found in this photo." }
-        return "Flow and effects move around anyone in the photo."
+        return "Flow and effects leave people untouched."
     }
 
     private func subtitle(for item: FlowRegion) -> String {
