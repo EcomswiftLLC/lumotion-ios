@@ -58,9 +58,13 @@ final class ImportLayoutUITests: XCTestCase {
         // A preset brings its speed dial and a way to take it off again.
         let preset = app.buttons["Waterfall"].firstMatch
         XCTAssertTrue(preset.waitForExistence(timeout: 20), "No Waterfall preset")
+        // Where the tile sits is inside the panel; scrolling starts there even after the tile has gone off screen.
+        let inPanel = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: preset.frame.midX, dy: preset.frame.midY))
         preset.tap()
         let remove = app.buttons["Remove preset"]
-        for _ in 0..<4 where !(remove.exists && remove.isHittable) { preset.swipeUp() }
+        for _ in 0..<10 where !(remove.exists && remove.isHittable) {
+            inPanel.press(forDuration: 0.05, thenDragTo: inPanel.withOffset(CGVector(dx: 0, dy: -150)))
+        }
         RunLoop.current.run(until: Date().addingTimeInterval(3))
         let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         shot.name = "preset-applied"
