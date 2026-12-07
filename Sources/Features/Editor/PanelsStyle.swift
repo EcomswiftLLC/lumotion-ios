@@ -73,6 +73,7 @@ struct ThumbnailTile: View {
                     .font(LM.Font.caption)
                     .foregroundStyle(selected ? LM.Palette.glow : LM.Palette.paper)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .frame(width: side)
             }
             .frame(minHeight: 44)

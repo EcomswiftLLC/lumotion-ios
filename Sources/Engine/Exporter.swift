@@ -261,7 +261,7 @@ final class Exporter {
         }
 
         // Several frames are drawn at once and written in order, which keeps every core busy.
-        let lanes = Exporter.lanesForTesting ?? Exporter.renderLanes(width: w, height: h, memory: ProcessInfo.processInfo.physicalMemory)
+        let lanes = Exporter.renderLanes(width: w, height: h, memory: ProcessInfo.processInfo.physicalMemory)
         var ready: [Int: PixelBuffer] = [:]
         for i in 0..<frames {
             if token.isCancelled { throw EngineError.cancelled }
@@ -335,9 +335,6 @@ final class Exporter {
         }
         progress?(1)
     }
-
-    /// Set only by the speed test, to compare drawing one frame at a time with several.
-    static var lanesForTesting: Int?
 
     /// How many frames of `width` x `height` may be drawn at the same time: up to three, fewer when they would take
     /// too large a share of the device's memory.
