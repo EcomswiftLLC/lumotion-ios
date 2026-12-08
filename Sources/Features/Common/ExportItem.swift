@@ -25,7 +25,6 @@ struct ExportItem: Identifiable, Equatable {
     var typeOverride: UTType? = nil
 
     var utType: UTType { typeOverride ?? UTType(filenameExtension: url.pathExtension) ?? kind.utType }
-    var filename: String { url.lastPathComponent }
 
     var byteCount: Int {
         (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
@@ -93,24 +92,26 @@ enum LibrarySaver {
     }
 }
 
-/// The system share sheet (Messages, WhatsApp, Instagram, TikTok and so on). `onFinish` runs when it closes for any reason.
+/// The system share sheet (Messages, WhatsApp, Instagram, TikTok and so on). `onFinish` runs when it closes; true means
+/// the person completed an action in it.
 struct ShareSheet: UIViewControllerRepresentable {
     let urls: [URL]
-    var onFinish: () -> Void = {}
+    var onFinish: (Bool) -> Void = { _ in }
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
         let controller = UIActivityViewController(activityItems: urls, applicationActivities: nil)
-        controller.completionWithItemsHandler = { _, _, _, _ in onFinish() }
+        controller.completionWithItemsHandler = { _, completed, _, _ in onFinish(completed) }
         return controller
     }
 
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
-/// "Save to Files": the system document picker in export mode. `onFinish` runs when a place was chosen or the picker was cancelled.
+/// "Save to Files": the system document picker in export mode. `onFinish` gets true when a place was chosen and false when
+/// the picker was cancelled.
 struct FilesExporter: UIViewControllerRepresentable {
     let url: URL
-    var onFinish: () -> Void = {}
+    var onFinish: (Bool) -> Void = { _ in }
 
     func makeCoordinator() -> Coordinator { Coordinator(onFinish: onFinish) }
 
@@ -123,10 +124,10 @@ struct FilesExporter: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: UIDocumentPickerViewController, context: Context) {}
 
     final class Coordinator: NSObject, UIDocumentPickerDelegate {
-        let onFinish: () -> Void
-        init(onFinish: @escaping () -> Void) { self.onFinish = onFinish }
+        let onFinish: (Bool) -> Void
+        init(onFinish: @escaping (Bool) -> Void) { self.onFinish = onFinish }
 
-        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) { onFinish() }
-        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { onFinish() }
+        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) { onFinish(true) }
+        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { onFinish(false) }
     }
 }

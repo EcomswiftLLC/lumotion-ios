@@ -29,13 +29,13 @@ LOOKS, TEXT AND SOUND
 EXPORT YOUR WAY
 - MP4 video (H.264 or HEVC) at 720p and 1080p, plus 2K and 4K on devices with enough memory, GIF, or a still image
 - Original, square, 4:5, 9:16, 16:9 and 3:4 shapes, loops from 1 to 15 seconds, 24, 30 or 60 frames per second
-- Save to Photos, share, or open in Files. No watermark
+- Save to Photos, share, or save to Files. No watermark
 - Projects save as you work, so you can come back to them any time
 
 PRIVATE BY DESIGN
 Every frame is made on your device. Your photos, videos and audio are never uploaded, and there is no account. Lumotion finds the subject for depth effects with Apple's Vision technology on the device.
 
 FREE, WITH ADS
-Lumotion is free. Ads from Google AdMob pay for it: a banner on the Home screen and, before you export, one short video that you choose to watch. One watched ad covers your exports for 2 minutes. If no ad is available, your export goes ahead. If you allow tracking when iOS asks, the ads may use your advertising identifier. The app works the same either way.
+Lumotion is free. Ads from Google AdMob pay for it: a banner on the Home screen, and saving or sharing may ask you to watch a short ad first, when one is available. One watched ad covers your exports for 2 minutes. If no ad is available, your export goes ahead. If you allow tracking when iOS asks, the ads may use your advertising identifier. The app works the same either way.
 
 Questions or ideas? Write to support@ecomswiftllc.com.

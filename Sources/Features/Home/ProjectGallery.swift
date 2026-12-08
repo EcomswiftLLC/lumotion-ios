@@ -47,11 +47,13 @@ final class ProjectGallery: ObservableObject {
         await reload()
     }
 
+    #if DEBUG
     /// Used by debug screens to show a gallery with content.
     func setItems(_ summaries: [ProjectSummary]) {
         items = summaries
         loaded = true
     }
+    #endif
 }
 
 struct ProjectCard: View {

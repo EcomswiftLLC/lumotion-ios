@@ -25,18 +25,22 @@ struct ExportActionBar: View {
             }
             .disabled(coordinator.isBusy)
 
+            AdNote()
+
             status
         }
+        .reviewPrompt(after: coordinator.successes,
+                      shareSheetOnScreen: coordinator.shareURL != nil || coordinator.filesURL != nil)
         .sheet(isPresented: Binding(get: { coordinator.shareURL != nil }, set: { if !$0 { coordinator.shareURL = nil } })) {
             if let url = coordinator.shareURL {
-                ShareSheet(urls: [url]) { coordinator.shareURL = nil }
+                ShareSheet(urls: [url]) { coordinator.sheetFinished(completed: $0) }
                     .presentationDetents([.medium, .large])
                     .ignoresSafeArea()
             }
         }
         .sheet(isPresented: Binding(get: { coordinator.filesURL != nil }, set: { if !$0 { coordinator.filesURL = nil } })) {
             if let url = coordinator.filesURL {
-                FilesExporter(url: url) { coordinator.filesURL = nil }
+                FilesExporter(url: url) { coordinator.sheetFinished(completed: $0) }
                     .ignoresSafeArea()
             }
         }
@@ -79,6 +83,23 @@ struct ExportActionBar: View {
         default:
             EmptyView()
         }
+    }
+}
+
+/// The one sentence about the rewarded ad. It is always on screen beside the export buttons, on the welcome screen and in
+/// Settings, whether or not an ad has loaded.
+struct AdNote: View {
+    static let sentence = "Saving or sharing may ask you to watch a short ad first, when one is available."
+    var text = AdNote.sentence
+    var alignment: TextAlignment = .center
+
+    var body: some View {
+        Text(text)
+            .font(LM.Font.caption)
+            .foregroundStyle(LM.Palette.mist)
+            .multilineTextAlignment(alignment)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: alignment == .center ? .center : .leading)
     }
 }
 

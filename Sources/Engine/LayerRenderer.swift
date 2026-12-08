@@ -158,11 +158,13 @@ enum LayerRenderer {
         return min(48 * 1024 * 1024, max(16 * 1024 * 1024, ram / 100 * 3))
     }
 
+    #if DEBUG
     /// Bytes held by the bitmap cache (for tests and diagnostics).
     static var cachedBytes: Int {
         cacheLock.lock(); defer { cacheLock.unlock() }
         return cacheBytes
     }
+    #endif
 
     /// Drops every cached text and emoji bitmap (memory warnings).
     static func clearCache() {

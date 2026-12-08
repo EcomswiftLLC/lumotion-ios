@@ -30,6 +30,7 @@ enum AdsConfiguration {
         return trimmed
     }
 
+    #if DEBUG
     // MARK: Test devices (debug builds only)
 
     /// DEBUG ONLY. Add your own device's hashed id between the brackets to get test ads on a real device.
@@ -41,14 +42,8 @@ enum AdsConfiguration {
         // "00000000000000000000000000000000",
     ]
 
-    /// Always empty in Release builds.
-    static var testDeviceIdentifiers: [String] {
-        #if DEBUG
-        return debugTestDeviceIdentifiers
-        #else
-        return []
-        #endif
-    }
+    static var testDeviceIdentifiers: [String] { debugTestDeviceIdentifiers }
+    #endif
 }
 
 /// Finds the view controller that ads, consent forms and share sheets should be presented from.

@@ -1,14 +1,13 @@
 import SwiftUI
-import StoreKit
 
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.requestReview) private var requestReview
     @ObservedObject private var ads = AdsManager.shared
 
     private let privacyURL = URL(string: "https://ecomswiftllc.github.io/lumotion/privacy/")!
     private let supportURL = URL(string: "https://ecomswiftllc.github.io/lumotion/support/")!
     private let mailURL = URL(string: "mailto:support@ecomswiftllc.com")!
+    private let reviewURL = URL(string: "https://apps.apple.com/app/id6836546948?action=write-review")!
 
     var body: some View {
         NavigationStack {
@@ -29,7 +28,7 @@ struct SettingsView: View {
                         LMHairline()
                         link("Email us", symbol: "envelope", url: mailURL)
                         LMHairline()
-                        row("Rate Lumotion", symbol: "star") { requestReview() }
+                        link("Rate Lumotion", symbol: "star", url: reviewURL)
                     }
 
                     if !credits.isEmpty {
@@ -55,7 +54,7 @@ struct SettingsView: View {
                         LMRow(title: "Version", symbol: "info.circle", value: version, showsChevron: false)
                             .accessibilityElement(children: .combine)
                         LMHairline()
-                        Text("Photos, videos and projects are processed and stored on this device. Ads are shown on the Home screen and before you save or share an export.")
+                        Text("Photos, videos and projects are processed and stored on this device. Lumotion is supported by ads: a banner on the Home screen, and a short ad before some exports. " + AdNote.sentence)
                             .font(LM.Font.caption)
                             .foregroundStyle(LM.Palette.mist)
                             .fixedSize(horizontal: false, vertical: true)

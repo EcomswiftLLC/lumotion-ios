@@ -37,6 +37,10 @@ jobs:
           DEST=$(xcrun simctl list devices available | grep -E "iPhone 1[5-9]" | head -1 | sed -E 's/^ *(.*) \(([0-9A-F-]{36})\).*/\2/')
           echo "Simulator: $DEST"
           xcodebuild test -project Lumotion.xcodeproj -scheme Lumotion -destination "id=$DEST" -only-testing:LumotionTests CODE_SIGNING_ALLOWED=NO | tee build/test.log | grep -E "error:|warning: unre|Test Suite|Executed|BUILD|TEST " | tail -n 80
+      - name: Release configuration compiles
+        run: |
+          set -o pipefail
+          xcodebuild build -project Lumotion.xcodeproj -scheme Lumotion -configuration Release -destination "generic/platform=iOS Simulator" ARCHS=arm64 CODE_SIGNING_ALLOWED=NO | tee build/release.log | grep -E "error:|BUILD" | tail -n 40
       - name: Compiler errors (if any)
         if: failure()
         run: grep -E "error:" build/test.log | sort -u | head -80 || true

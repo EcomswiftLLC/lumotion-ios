@@ -340,11 +340,13 @@ final class VideoStoreCache {
         return self.key == key ? store : nil
     }
 
+    #if DEBUG
     /// Bytes of decoded frames held right now.
     var heldBytes: Int {
         state.lock(); defer { state.unlock() }
         return store?.byteCost ?? 0
     }
+    #endif
 
     /// Lets go of the held frames (memory warnings, closing a project).
     func clear() {

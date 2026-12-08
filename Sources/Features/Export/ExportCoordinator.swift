@@ -88,6 +88,8 @@ final class ExportCoordinator: ObservableObject {
     @Published private(set) var winding = false
     /// True while the Photos permission is being checked.
     @Published private(set) var checkingAccess = false
+    /// Goes up after each save or share that succeeded. The review prompt watches it.
+    @Published private(set) var successes = 0
 
     /// Set by the editor. Reports progress 0...1 and honours task cancellation.
     var renderer: Renderer?
@@ -237,6 +239,7 @@ final class ExportCoordinator: ObservableObject {
                 // Even when Cancel was pressed while Photos was writing, the file did land there, so say so.
                 if id == generation { LMHaptics.success() }
                 phase = .saved(item.kind == .video ? "Saved to Photos. Find it in Recents." : "Saved to Photos.")
+                succeeded()
             case .share:
                 phase = .idle
                 shareURL = item.url
@@ -259,6 +262,18 @@ final class ExportCoordinator: ObservableObject {
             guard id == generation else { return }
             phase = .failed(wentToBackground ? Self.backgroundText : "The export did not finish. Try a lower resolution, or free some space and try again.")
         }
+    }
+
+    /// The share sheet or the Files picker closed. A cancelled one does not count.
+    func sheetFinished(completed: Bool) {
+        shareURL = nil
+        filesURL = nil
+        if completed { succeeded() }
+    }
+
+    private func succeeded() {
+        ReviewTracker.shared.recordExportSuccess()
+        successes += 1
     }
 
     private static let backgroundText = "Keep Lumotion open while exporting. The export stopped when the app went to the background. Try again."
@@ -338,16 +353,6 @@ final class ExportCoordinator: ObservableObject {
         if backgroundTaskID != .invalid {
             UIApplication.shared.endBackgroundTask(backgroundTaskID)
             backgroundTaskID = .invalid
-        }
-    }
-}
-
-extension ExportChoice.Format {
-    var videoCodec: VideoCodec? {
-        switch self {
-        case .h264: return .h264
-        case .hevc: return .hevc
-        default: return nil
         }
     }
 }

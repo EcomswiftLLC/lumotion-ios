@@ -8,9 +8,9 @@ Naming rule (owner, always): search keywords first, brand last, one colon. The c
 | Name | Photo Animator & Cinemagraph | 28 of 30 |
 | Subtitle | Make Photos Move: Lumotion | 26 of 30 |
 | Home screen name | Lumotion | short on purpose, long names truncate |
-| Promotional text | see below | 107 of 170 |
+| Promotional text | see below | 108 of 170 |
 | Keywords | cinemograph,loop,live,gif,parallax,motion,living,video,animate,flow,rain,snow,overlay,3d,depth,wind | 99 of 100 |
-| Description | see below | 3271 of 4000 |
+| Description | see below | 3290 of 4000 |
 | What's New (1.0) | see below | 196 of 4000 |
 | Primary category | Photo & Video | |
 | Secondary category | Graphics & Design | |
@@ -30,13 +30,13 @@ other app's brand, includes the misspelling `cinemograph` plus loop, live, gif, 
 Combinations such as "photo to video" or "living photo" are formed by Apple from the name plus these single words, so
 `photo` is not repeated in the keyword field (it would waste characters).
 
-## Promotional text (107 of 170)
+## Promotional text (108 of 170)
 
 ```
-Paint the flow, add depth and rain, export a seamless loop. Free, private and made on your iPhone and iPad.
+Paint the flow, add depth and rain, export a seamless loop. Private, and made right on your iPhone and iPad.
 ```
 
-## Description (3271 of 4000)
+## Description (3290 of 4000)
 
 Honest wording: no star or review claims, no competitor names, no "AI", no claim a test cannot prove, and the ad model stated plainly.
 
@@ -72,14 +72,14 @@ LOOKS, TEXT AND SOUND
 EXPORT YOUR WAY
 - MP4 video (H.264 or HEVC) at 720p and 1080p, plus 2K and 4K on devices with enough memory, GIF, or a still image
 - Original, square, 4:5, 9:16, 16:9 and 3:4 shapes, loops from 1 to 15 seconds, 24, 30 or 60 frames per second
-- Save to Photos, share, or open in Files. No watermark
+- Save to Photos, share, or save to Files. No watermark
 - Projects save as you work, so you can come back to them any time
 
 PRIVATE BY DESIGN
 Every frame is made on your device. Your photos, videos and audio are never uploaded, and there is no account. Lumotion finds the subject for depth effects with Apple's Vision technology on the device.
 
 FREE, WITH ADS
-Lumotion is free. Ads from Google AdMob pay for it: a banner on the Home screen and, before you export, one short video that you choose to watch. One watched ad covers your exports for 2 minutes. If no ad is available, your export goes ahead. If you allow tracking when iOS asks, the ads may use your advertising identifier. The app works the same either way.
+Lumotion is free. Ads from Google AdMob pay for it: a banner on the Home screen, and saving or sharing may ask you to watch a short ad first, when one is available. One watched ad covers your exports for 2 minutes. If no ad is available, your export goes ahead. If you allow tracking when iOS asks, the ads may use your advertising identifier. The app works the same either way.
 
 Questions or ideas? Write to support@ecomswiftllc.com.
 ```
@@ -92,23 +92,51 @@ Facts behind the wording (re-verify against `docs/STATUS.md` and the shipped bui
 Welcome to Lumotion. Paint motion onto a photo with the Flow brush, make a cinemagraph from a video, add 3D parallax, overlays and Magic presets, and export an MP4 or a GIF. Free, with no account.
 ```
 
-## App Review notes (1698 of 4000)
+## App Review notes (3159 of 4000)
 
 ```
-Lumotion turns a photo into a looping animation and a short video into a cinemagraph. There is no account, no login and no demo credentials. Everything works on first launch.
+Lumotion turns a photo into a looping animation and a short video into a cinemagraph, on the device. No account, no sign-in, no in-app purchases, no watermark, no remote switches.
 
-How to test:
-1. Finish the short welcome screens. On Home, tap one of the sample photos (built into the app), or choose a photo from your library.
-2. In the editor, open Presets and tap one, or open Flow, paint over an area and draw an arrow. Press play to see the loop. Overlays, Camera, Depth, Looks and Text are in the tool dock.
-3. Tap Export and choose MP4, GIF or still image.
+FIRST LAUNCH
+One welcome screen, tap "Get started". Then ads start: Google's consent form (only in regions that require it), then Apple's tracking prompt (only if ads are allowed), then the ads SDK.
 
-Ads: the app is free and supported by Google AdMob. A banner appears on Home only. Before an export, the app offers one opt-in rewarded video ("Watch a short ad to export"); one watched ad covers exports for 2 minutes. If no ad is available (offline, no fill, consent pending), the export simply goes ahead without one. There are no in-app purchases, no subscriptions and no watermark. A Google UMP consent form may appear first in regions where it is required, followed by the App Tracking Transparency prompt; the app works the same whichever choice is made.
+HOME
+"New from photo", "New cinemagraph from video" (bundled sample clips or your own), "Camera", "Files" (image or video), sample photos and clips, and your projects. LONG-PRESS a project: Rename, Duplicate, Delete. The gear opens Settings.
 
-Permissions: Photos (read access through the system photo picker, add-only access to save results), Camera (only if the user taps to take a photo to animate), Tracking (App Tracking Transparency, for ads). The app does not use the microphone or location.
+EDITOR
+Top: close, undo, redo, Export. Under the preview: play, scrub, and a compare button (PRESS AND HOLD to see the original).
+Tools: Presets, Flow, Video (video projects), Camera, Depth (photo projects), Effects, Overlays, Looks, Text, Audio, Canvas, Timing, Layers.
+Gestures:
+- Flow: paint on the preview, erase, or drag to draw arrows. Other brushes (anchors, depth, effect area, live area) paint the same way.
+- Text and stickers: drag to move, pinch to resize, twist to rotate.
+- Canvas: when the photo fills the frame, drag to move the crop and pinch to zoom.
+- Dials: drag sideways; DOUBLE-TAP to reset.
+- Video: drag the strip handles to choose the loop.
+There are no keyboard shortcuts or drag and drop between apps.
 
-Privacy: photos and videos are processed on the device and are never uploaded. The only network traffic is the Google Mobile Ads SDK. Privacy policy: https://ecomswiftllc.github.io/lumotion/privacy/
+ONLY WITH CERTAIN CONTENT OR DEVICES
+- "Photo depth" needs a photo that stores depth (e.g. Portrait mode).
+- Subject depth and "behind the subject" overlays need a subject to be found; on iOS 16 only people.
+- HEVC, 2K and 4K appear only on devices and sources that support them.
+- Audio is added from Files and is included in video exports only; no music is bundled.
+- "Camera" appears on devices with a camera.
 
-Sample photos and clips bundled with the app are from Pexels (Pexels License); credits are in the project documentation.
+EXPORT
+MP4, GIF or still image, then Save to Photos, Share or Save to Files.
+
+ADS
+A banner at the bottom of Home, labelled "Advertisement", only once you have a project and an ad has loaded.
+Rewarded ad: Save to Photos, Share and Save to Files show "Watch a short ad to export" with "Not now" and "Watch ad", only when an ad has loaded. Watching to the end runs the export; one watched ad covers further exports for 2 minutes after it finishes. Closing it early exports nothing; the next tap waits up to 6 seconds for a new ad (with Cancel). If no ad is available, the export simply runs, with no dialog. A line under the export buttons says so, as do the welcome screen and Settings.
+Settings shows "Ad privacy choices" only where Google requires it.
+
+RATING PROMPT
+Apple's system prompt only, requested after a successful save or share once there are 3 of them and the app has been installed 2 days or opened 3 times; not within 60 seconds of a rewarded ad; at most once per version and every 120 days. Apple decides whether it appears. "Rate Lumotion" in Settings opens the App Store review page.
+
+PERMISSIONS
+Photos are picked with Apple's picker; saving asks for add-only access. Camera only if you tap "Camera". No microphone or location.
+
+Samples are from Pexels (credits in Settings). Privacy policy: https://ecomswiftllc.github.io/lumotion/privacy/
+Contact: support@ecomswiftllc.com
 ```
 
 Contact for review (App Store Connect form): the owner's name, phone and the support address. Sign-in required: No (do not tick it, no demo account).

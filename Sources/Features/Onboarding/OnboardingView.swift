@@ -31,7 +31,7 @@ struct OnboardingView: View {
                         }
                         .padding(.horizontal, LM.Space.l)
                         .padding(.bottom, LM.Space.l)
-                        .frame(minHeight: max(geo.size.height - 92, 0))
+                        .frame(minHeight: max(geo.size.height - 140, 0))
                         .readableWidth(560)
                     }
                 }
@@ -91,12 +91,15 @@ struct OnboardingView: View {
     }
 
     private var startButton: some View {
-        Button {
-            withAnimation(.easeInOut(duration: 0.3)) { appState.hasOnboarded = true }
-        } label: {
-            Text("Get started")
+        VStack(spacing: LM.Space.s) {
+            AdNote(text: "Free, supported by ads. " + AdNote.sentence)
+            Button {
+                withAnimation(.easeInOut(duration: 0.3)) { appState.hasOnboarded = true }
+            } label: {
+                Text("Get started")
+            }
+            .buttonStyle(.apPrimaryWide)
         }
-        .buttonStyle(.apPrimaryWide)
     }
 
     private func line(_ symbol: String, _ title: String, _ detail: String) -> some View {

@@ -6,22 +6,6 @@ import UserMessagingPlatform
 
 /// Ad request rules that do not need the SDK, so they can be unit tested.
 enum AdsRequestPolicy {
-    /// Google content rating values ("G", "PG", "T", "MA").
-    enum ContentRating: String {
-        case general = "G"
-        case parentalGuidance = "PG"
-        case teen = "T"
-        case matureAudience = "MA"
-    }
-
-    /// The App Store age rating answers give 4+ ("Advertising: Yes", every content descriptor None),
-    /// so ads are limited to general audiences. Change this and `AdsManager.applyRequestConfiguration()` together.
-    static let maxContentRating: ContentRating = .general
-
-    /// Lumotion is a general photo editor and is not child-directed. These tags stay unset (nil), which is the SDK default.
-    static let tagForChildDirectedTreatment: Bool? = nil
-    static let tagForUnderAgeOfConsent: Bool? = nil
-
     /// Ads may be requested only after consent allows it and the SDK has finished starting.
     static func adsReady(canRequestAds: Bool, sdkReady: Bool) -> Bool {
         canRequestAds && sdkReady
@@ -183,11 +167,13 @@ final class AdsManager: ObservableObject {
     /// Request settings shared by every ad. Must run before `MobileAds.shared.start`.
     private func applyRequestConfiguration() {
         let configuration = MobileAds.shared.requestConfiguration
+        #if DEBUG
         let ids = AdsConfiguration.testDeviceIdentifiers
         if !ids.isEmpty {
             configuration.testDeviceIdentifiers = ids
         }
-        // Matches AdsRequestPolicy.maxContentRating (.general, "G") and the 4+ age rating.
+        #endif
+        // General audiences only, to match the 4+ age rating in App Store Connect.
         configuration.maxAdContentRating = .general
         // tagForChildDirectedTreatment and tagForUnderAgeOfConsent are deliberately left unset: the app is not child-directed.
     }

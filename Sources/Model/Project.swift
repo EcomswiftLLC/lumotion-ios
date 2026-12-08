@@ -15,8 +15,6 @@ struct NPoint: Codable, Hashable {
 
     static let center = NPoint(0.5, 0.5)
 
-    var cgPoint: CGPoint { CGPoint(x: x, y: y) }
-
     init(from decoder: Decoder) throws {
         var c = try decoder.unkeyedContainer()
         x = try c.decode(Double.self)

@@ -83,6 +83,8 @@ final class RewardedGate: NSObject, FullScreenContentDelegate {
 
     private var earned = false
     private var proceed: (() -> Void)?
+    /// True while a rewarded ad covers the screen. Only the review prompt rule reads it.
+    private(set) var isAdOnScreen = false
     /// Set when an ad is closed before its reward, until the replacement ad is ready (or the person gave up waiting).
     private var earlyCloseReloadPending = false
     private var waiting = false
@@ -218,6 +220,7 @@ final class RewardedGate: NSObject, FullScreenContentDelegate {
         self.ad = nil
         earned = false
         proceed = action
+        isAdOnScreen = true
         ad.present(from: presenter) { [weak self] in
             self?.earned = true
         }
@@ -226,6 +229,8 @@ final class RewardedGate: NSObject, FullScreenContentDelegate {
     // MARK: FullScreenContentDelegate
 
     func adDidDismissFullScreenContent(_ ad: FullScreenPresentingAd) {
+        isAdOnScreen = false
+        ReviewTracker.shared.recordAdDismissed()
         let action = proceed
         proceed = nil
         if earned {
@@ -258,6 +263,7 @@ final class RewardedGate: NSObject, FullScreenContentDelegate {
     func ad(_ ad: FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) {
         AdsLog.logger.info("Rewarded ad failed to present: \(error.localizedDescription, privacy: .public)")
         // The ad is what failed, not the person: let the export through.
+        isAdOnScreen = false
         let action = proceed
         proceed = nil
         earned = false

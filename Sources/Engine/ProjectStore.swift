@@ -181,15 +181,17 @@ final class ProjectStore {
         return rows.sorted { $0.modifiedAt > $1.modifiedAt }
     }
 
+    #if DEBUG
     /// Removes project folders that hold no `project.json` (and no backup): what is left when the app is closed or
     /// crashes between creating a folder and saving the first version. Folders younger than `age` seconds are left
-    /// alone, because a project may be being created right now. Call at launch; `listProjects` also does it once.
+    /// alone, because a project may be being created right now. `listProjects` does this once; this entry is for the tests.
     /// Returns how many folders were removed.
     @discardableResult
     func cleanUpOrphans(olderThan age: TimeInterval = 600) -> Int {
         lock.lock(); defer { lock.unlock() }
         return removeOrphansLocked(olderThan: age)
     }
+    #endif
 
     private func removeOrphansLocked(olderThan age: TimeInterval) -> Int {
         guard let folders = try? fm.contentsOfDirectory(at: rootURL, includingPropertiesForKeys: [.contentModificationDateKey]) else { return 0 }
@@ -426,11 +428,13 @@ final class ProjectStore {
         return AudioTrackSpec(fileName: name, displayName: url.deletingPathExtension().lastPathComponent)
     }
 
+    #if DEBUG
     /// Length of an audio file in seconds, or 0 when unreadable.
     static func audioDuration(_ url: URL) -> Double {
         let d = CMTimeGetSeconds(AVURLAsset(url: url).duration)
         return d.isFinite ? d : 0
     }
+    #endif
 
     // MARK: Editing the library
 

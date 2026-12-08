@@ -18,6 +18,7 @@ enum EngineError: LocalizedError {
         }
     }
 
+    #if DEBUG
     /// True for `.cancelled`. Callers use it to stay quiet when the person pressed Cancel instead of showing an error.
     var isCancelled: Bool {
         if case .cancelled = self { return true }
@@ -29,19 +30,19 @@ enum EngineError: LocalizedError {
         if let engine = error as? EngineError { return engine.isCancelled }
         return error is CancellationError
     }
+    #endif
 }
 
 // MARK: - Housekeeping (what the app should call, and when)
 //
-// - Launch: `Exporter.clearOldExports()` deletes exports older than a day; `ProjectStore.shared.cleanUpOrphans()` removes
-//   project folders that never got a project.json.
+// - Launch: `Exporter.clearOldExports()` deletes old exports. `ProjectStore.listProjects` removes, once, project folders
+//   that never got a project.json.
 // - After each finished export: `Exporter.clearOldExports(keeping: [url])` frees the older files and keeps the new one.
 // - Memory warning: `engine.handleMemoryWarning()` on the live engine (drops render caches, text bitmaps and decoded
 //   cinemagraph frames).
 // - Export sizes: `exporter.availableResolutions(codec:)` lists the sizes worth offering (a cinemagraph cannot fill 4K);
 //   `exporter.maxUsefulExportLongEdge` is the raw limit. `estimateGIF(options:)` sets `isCapped` and `warning` when the
 //   GIF frame rate had to be lowered to stay within memory.
-// - Errors: `EngineError.isCancelled` / `EngineError.isCancellation(_:)` tell "the person pressed Cancel" from a failure.
 
 // MARK: - Cancellation
 
@@ -70,8 +71,10 @@ struct RenderQuality: Hashable {
 
     init(longEdge: Int) { self.longEdge = max(16, min(longEdge, 4096)) }
 
+    #if DEBUG
     /// Scrubbing while a finger is down.
     static let draft = RenderQuality(longEdge: 360)
+    #endif
     /// Normal on-screen preview (the spec caps previews at 720 px).
     static let preview = RenderQuality(longEdge: 720)
     /// Large preview on iPad or for the compare view.
@@ -151,6 +154,7 @@ final class MaskBuffer {
         return drawn ? MaskBuffer(width: w, height: h, data: bytes) : nil
     }
 
+    #if DEBUG
     /// A bilinear resample.
     func resized(width newWidth: Int, height newHeight: Int) -> MaskBuffer {
         let w = max(1, newWidth), h = max(1, newHeight)
@@ -165,6 +169,7 @@ final class MaskBuffer {
         }
         return MaskBuffer(width: w, height: h, data: out)
     }
+    #endif
 }
 
 // MARK: - Source assets

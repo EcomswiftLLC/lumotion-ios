@@ -179,39 +179,6 @@ final class BannerAdSlot: NSObject, ObservableObject, BannerViewDelegate {
 
 // MARK: - SwiftUI views
 
-/// Adaptive banner for browse screens only (Home, My Resumes, Templates, Cover Letters, Profile).
-///
-/// Takes zero height until an ad has loaded, and stays collapsed when the unit id is missing, consent does not allow ads,
-/// or the SDK has not finished starting. Place it as the last item of scrolling content (inline adaptive size),
-/// never next to a primary button, never on empty, no-results or error states, and never on the editor, preview or
-/// export screens. Prefer `CKInlineBanner`, which adds the spacing and the "Advertisement" label.
-@MainActor
-struct BannerAdView: View {
-    @StateObject private var ownSlot = BannerAdSlot()
-    private let externalSlot: BannerAdSlot?
-    private let spacing: EdgeInsets
-    private let showsLabel: Bool
-
-    /// Contract initialiser: the view owns its slot.
-    init() {
-        self.externalSlot = nil
-        self.spacing = EdgeInsets()
-        self.showsLabel = false
-    }
-
-    /// Uses a slot owned by the screen (`@StateObject private var bannerSlot = BannerAdSlot()`), so the same
-    /// banner survives List row recycling. `spacing` and the label apply only while an ad is showing.
-    init(slot: BannerAdSlot, spacing: EdgeInsets = EdgeInsets(), showsLabel: Bool = false) {
-        self.externalSlot = slot
-        self.spacing = spacing
-        self.showsLabel = showsLabel
-    }
-
-    var body: some View {
-        BannerAdContent(slot: externalSlot ?? ownSlot, spacing: spacing, showsLabel: showsLabel)
-    }
-}
-
 /// End-of-content banner with built-in spacing: 24 pt above, 16 pt below and a small "Advertisement" label,
 /// all only while an ad is showing. Collapses to nothing otherwise. Use this on every browse screen.
 @MainActor
