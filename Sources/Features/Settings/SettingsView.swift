@@ -54,7 +54,7 @@ struct SettingsView: View {
                         LMRow(title: "Version", symbol: "info.circle", value: version, showsChevron: false)
                             .accessibilityElement(children: .combine)
                         LMHairline()
-                        Text("Photos, videos and projects are processed and stored on this device. Lumotion is supported by ads: a banner on the Home screen, and a short ad before some exports. " + AdNote.sentence)
+                        Text("Photos, videos and projects are processed and stored on this device. Lumotion is supported by ads, including a banner on the Home screen. " + AdNote.sentence)
                             .font(LM.Font.caption)
                             .foregroundStyle(LM.Palette.mist)
                             .fixedSize(horizontal: false, vertical: true)
