@@ -29,7 +29,7 @@ VIOLET = (126, 132, 232)
 SLIDES = [
     ("editor-flow", ["Paint the flow,", "draw the way."], "Brush an area, draw arrows, set the speed."),
     ("editor-video", ["Cinemagraphs", "from your video."], "Choose a loop, freeze a frame, paint the motion."),
-    ("editor-depth", ["Depth that moves", "with the camera."], "3D parallax between subject and background."),
+    ("editor-depth", ["Depth that moves", "with the camera."], "Near parts of the photo move more than far ones."),
     ("editor-overlays", ["Twenty overlays,", "rain to fireworks."], "Stack rain, snow, fireflies, sparkles and more."),
     ("editor-presets", ["18 Magic presets,", "one tap each."], "Starting points you can change completely."),
     ("editor-effects", ["Bring the whole", "picture to life."], "Ripples, waves, wind sway, heat haze, shimmer."),
