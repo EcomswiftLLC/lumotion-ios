@@ -157,7 +157,7 @@ EMAIL_TEXT = f'<span class="email">{html.escape(SUPPORT_EMAIL)}</span>'
 
 FAQ = [
     ("Is Lumotion really free?",
-     "<p>Yes, including saving and sharing. There is no subscription, no in-app purchase, no paid version and no watermark. A banner ad from Google AdMob on the Home screen pays for the app.</p>"),
+     "<p>Yes. There is no subscription, no in-app purchase, no paid version and no watermark, and ads pay for the app. In version 1.1.0 and later saving and sharing are free and the only ad is a banner on the Home screen. Version 1.0 also asks you to watch a short rewarded video before you save or share.</p>"),
     ("Are my photos and videos uploaded anywhere?",
      "<p>No. Animating, previewing and exporting all happen on your device. We never receive your photos, videos or audio, and nothing is sent to an AI service.</p>"),
     ("Do I need an account?",
@@ -364,19 +364,22 @@ def build_index():
     <div class="wrap">
       <h2 id="h-free">Free, and paid for by ads</h2>
       <div class="section-body">
-        <p>Lumotion is free, including saving and sharing. There is no subscription and no in-app purchase. A banner ad from Google AdMob pays for it.</p>
+        <p>Lumotion is free to download and use, with no subscription, no in-app purchase and no watermark. Ads from Google AdMob pay for it. What you see depends on your version, which is listed in Settings.</p>
         <div class="split">
           <div>
-            <h3>Where you will see ads</h3>
+            <h3>Version 1.1.0 and later</h3>
             <ul>
               <li>A banner at the end of the Home screen. Never over the editing controls.</li>
+              <li>Saving and sharing are free and run straight away.</li>
+              <li>No video ads and no full-screen ads.</li>
             </ul>
           </div>
           <div>
-            <h3>Where you will not</h3>
+            <h3>Version 1.0</h3>
             <ul>
-              <li>In the editor or on the export screen.</li>
-              <li>As a video ad or a full-screen ad.</li>
+              <li>A banner on the Home screen.</li>
+              <li>A short rewarded video that you choose to watch before you save or share. One video covers your exports for 2 minutes.</li>
+              <li>If no video is available, the export goes ahead without one.</li>
             </ul>
           </div>
         </div>
@@ -414,8 +417,12 @@ def build_support():
          "<p>High resolutions, long loops and a high frame rate take more time and memory, especially on older devices. Try a shorter loop, 30 frames per second or a lower resolution. Keep the app open until the export finishes, and make sure your device has free storage.</p>"),
         ("Where are my projects?",
          "<p>Projects are saved on your device as you work and appear on the Home screen. You can rename, duplicate or delete them there. Lumotion keeps projects only on your device, so if you delete the app, or delete a project, they cannot be recovered by us. Files you exported to Photos or Files are not affected. A full backup of your device may still contain the app's data if you made one before deleting it.</p>"),
+        ("Which version do I have?",
+         "<p>Open Settings and look for Version.</p>"),
+        ("Why am I asked to watch a video before exporting? (version 1.0)",
+         "<p>Version 1.0 offers one short video before you save or share, and one watched video covers your exports for 2 minutes. If you choose Not now, nothing is exported and you can try again. If no video is available, for example when you are offline, the export goes ahead. In version 1.1.0 and later saving and sharing are free.</p>"),
         ("I saw an ad that seems wrong",
-         "<p>In the app, open Settings and tap Report an ad. It starts an email to us with the subject filled in, and if your device cannot send email it shows our address so you can copy it. Tell us roughly when and where in the app you saw it and what it showed. A screenshot helps. We block ad categories and advertisers through Google AdMob where we can.</p>"),
+         "<p>In version 1.1.0 and later, open Settings and tap Report an ad. It starts an email to us with the subject filled in, and if your device cannot send email it shows our address so you can copy it. Tell us roughly when and where in the app you saw it and what it showed. A screenshot helps. In version 1.0, write to us at the address above. We block ad categories and advertisers through Google AdMob where we can.</p>"),
         ("I want to change my ad or tracking choice",
          "<p>Open Settings in the app and look for the Ad privacy choices row, which appears where the law requires it. You can also change tracking in iOS Settings under Privacy and Security, then Tracking, and reset your advertising identifier there.</p>"),
         ("I have an idea for an effect or a preset",

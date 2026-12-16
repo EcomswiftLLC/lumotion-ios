@@ -21,9 +21,13 @@ We give you a personal, non-exclusive, non-transferable, revocable licence to in
 
 ## 3. Free to use, paid by ads
 
-Lumotion is free, including saving and sharing, and exports carry no watermark. There is no subscription and no in-app purchase. The app is supported by a banner ad from Google AdMob on the Home screen.
+Lumotion is free to download and use, exports carry no watermark, and there is no subscription and no in-app purchase. The app is supported by advertising from Google AdMob. In every version a banner ad can appear on the Home screen. How saving and sharing work depends on your version, which is listed in Settings.
 
-Ads are provided by a third party. We do not control which ads are shown, and we are not responsible for the products, services or websites that ads promote. If you see an ad that seems inappropriate, write to support@ecomswiftllc.com. How ad data is handled is explained in the Privacy Policy.
+**Version 1.1.0 and later.** Saving and sharing are free and run straight away. The banner is the only ad.
+
+**Version 1.0.** Before you save or share a finished animation, the app offers one rewarded video ad that you choose to watch. One watched video covers your exports for 2 minutes. If no ad is available, the export goes ahead without one.
+
+Ads are provided by a third party. We do not control which ads are shown, and we are not responsible for the products, services or websites that ads promote. If you see an ad that seems inappropriate, write to support@ecomswiftllc.com, or in version 1.1.0 and later use Report an ad in Settings. How ad data is handled is explained in the Privacy Policy.
 
 ## 4. Your content
 
@@ -39,7 +43,7 @@ Lumotion creates animations from still pictures and from video. Results depend o
 
 ## 6. Acceptable use
 
-Do not misuse the app: do not attempt to interfere with ads, use automated means to generate ad impressions or clicks, or use the app in a way that breaks the law.
+Do not misuse the app: do not attempt to interfere with ads or with how an earlier version unlocks exports, use automated means to generate ad impressions or clicks, or use the app in a way that breaks the law.
 
 ## 7. Third-party services
 

@@ -7,7 +7,7 @@
 **App:** Photo Animator & Cinemagraph: Lumotion ("Lumotion")
 **Company:** Ecom Swift LLC, 30 N Gould St #37906, Sheridan, WY 82801, United States
 **Contact:** support@ecomswiftllc.com
-**Applies to:** version 1.1.0 and later
+**Applies to:** all versions of the app. Where versions differ, this page says which.
 **Last updated:** December 16, 2026
 
 This policy explains what Lumotion does with information. The short version: your photos, videos and audio are processed on your device and are never uploaded, and the only outside party that receives any data is the advertising service that pays for the app.
@@ -18,6 +18,7 @@ This policy explains what Lumotion does with information. The short version: you
 - Your photos, videos and animations are created, previewed and exported on your device. We do not upload them and we cannot see them.
 - Lumotion is free and shows ads from Google AdMob. AdMob collects some device and ad data to show and measure ads. You are asked for your consent where the law requires it.
 - We do not run our own analytics, and there are no in-app purchases or subscriptions.
+- Ads depend on your version, which is listed in Settings. Version 1.1.0 and later shows a banner ad on the Home screen, and saving and sharing are free. Version 1.0 also asks you to watch a short rewarded video before you save or share.
 - Lumotion itself builds no profile of you. Tracking can happen only through the ads: if you allow tracking when iOS asks, Google's advertising SDK may use your advertising identifier to show and measure ads, and Apple treats that as tracking. If you tap "Ask App Not to Track", it does not. See sections 4 and 5.
 
 ## 2. Photos, videos and other information that stay on your device
@@ -28,7 +29,7 @@ All processing happens on your device: the animation, the Flow brush, camera mot
 
 Your projects (the source photo or video and the settings you chose) are saved in the app's own storage on your device so you can reopen them. They are never sent anywhere.
 
-The app also keeps a few counts on your device (when it was installed, how often it was opened, how many saves and shares succeeded, and when Apple's rating prompt was last requested) to decide when to ask for a rating. They contain no personal information and are not sent anywhere.
+From version 1.1.0 the app also keeps a few counts on your device (when it was installed, how often it was opened, how many saves and shares succeeded, and when Apple's rating prompt was last requested) to decide when to ask for a rating. They contain no personal information and are not sent anywhere.
 
 When you save or share a result, Lumotion gives the file to your photo library, the Files app or the iOS share sheet. Where it goes after that is your choice. We do not receive it.
 
@@ -42,7 +43,10 @@ When you save or share a result, Lumotion gives the file to your photo library, 
 
 ## 4. Advertising (Google AdMob)
 
-Lumotion is free and supported by ads shown through Google AdMob, a service of Google LLC. The app shows a banner ad on the Home screen. There are no other ads: saving and sharing are free, there are no video or full-screen ads, and no ad covers the editing controls.
+Lumotion is free and supported by ads shown through Google AdMob, a service of Google LLC. In every version the app shows a banner ad on the Home screen, and no ad covers the editing controls.
+
+- **Version 1.1.0 and later:** the banner is the only ad. Saving and sharing are free, and there are no video or full-screen ads.
+- **Version 1.0:** the app also offers a rewarded video ad that you choose to watch before you save or share a finished animation. One video watched to the end covers your exports for 2 minutes.
 
 To show and measure ads, the Google Mobile Ads SDK in the app may collect and use, according to Google:
 
@@ -61,7 +65,7 @@ Some US state privacy laws treat advertising of this kind as "sharing" or "targe
 - **Tracking prompt.** After the consent step, iOS may ask whether Lumotion may track you across apps and websites owned by other companies (App Tracking Transparency). If you tap "Ask App Not to Track", the advertising identifier is not shared, and ads you see will be less personalised. The app works the same either way. Lumotion itself does not combine your data across other companies' apps and websites. The only tracking that can happen is through Google's advertising SDK, which may use the advertising identifier to show and measure ads, and only if you allow it in the prompt.
 - **iOS settings.** You can change the tracking choice at any time in Settings > Privacy & Security > Tracking, and reset your advertising identifier in the same area.
 - **Ads cannot be switched off inside the app**, because ads are how Lumotion is paid for. If you decline a consent form that applies in your region, ads may not load for you. In that case no banner appears. Every feature still works.
-- **Report an ad.** If you see an ad that is offensive, misleading or inappropriate, use Report an ad in Settings or write to support@ecomswiftllc.com. Tell us roughly when and where in the app you saw it and what it showed. A screenshot helps. We review reports and block ad categories or advertisers through Google AdMob where we can.
+- **Report an ad.** If you see an ad that is offensive, misleading or inappropriate, use Report an ad in Settings (version 1.1.0 and later) or write to support@ecomswiftllc.com. Tell us roughly when and where in the app you saw it and what it showed. A screenshot helps. We review reports and block ad categories or advertisers through Google AdMob where we can.
 
 ## 6. Deleting your data
 
