@@ -261,7 +261,7 @@ struct HomeView: View {
                 .apDisplay(38)
                 .lineSpacing(-2)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Paint the flow, add depth, rain or sparkles, then export a seamless loop. Everything stays on your device.")
+            Text("Paint the flow, add depth, rain or sparkles, then export a seamless loop. Your photos and videos stay on your device.")
                 .font(LM.Font.body)
                 .foregroundStyle(LM.Palette.mist)
                 .fixedSize(horizontal: false, vertical: true)

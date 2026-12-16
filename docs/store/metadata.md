@@ -10,7 +10,7 @@ Naming rule: search keywords first, brand last, one colon. The check script enfo
 | Home screen name | Lumotion | short on purpose, long names truncate |
 | Promotional text | see below | 107 of 170 |
 | Keywords | cinemograph,loop,live,gif,parallax,motion,living,video,animate,flow,rain,snow,overlay,3d,depth,wind | 99 of 100 |
-| Description | see below | 3191 of 4000 |
+| Description | see below | 3213 of 4000 |
 | What's New (1.1.0) | see below | 146 of 4000 |
 | Primary category | Photo & Video | |
 | Secondary category | Graphics & Design | |
@@ -36,12 +36,12 @@ Combinations such as "photo to video" or "living photo" are formed by Apple from
 Paint the flow, add depth and rain, export a seamless loop. Free, private and made on your iPhone and iPad.
 ```
 
-## Description (3191 of 4000)
+## Description (3213 of 4000)
 
 Honest wording: no star or review claims, no competitor names, no "AI", no claim a test cannot prove, and the ad model stated plainly.
 
 ```
-Make a still photo move. Lumotion turns one photo into a seamless looping animation and one short video into a cinemagraph, all on your iPhone or iPad. Paint where the motion goes, add depth, rain or sparkles, then export an MP4 or a GIF. It is free, there is no account, and nothing is uploaded.
+Make a still photo move. Lumotion turns one photo into a seamless looping animation and one short video into a cinemagraph, all on your iPhone or iPad. Paint where the motion goes, add depth, rain or sparkles, then export an MP4 or a GIF. It is free, there is no account, and your photos and videos are never uploaded.
 
 PAINT THE MOTION
 - Flow brush: paint an area, draw arrows to set the direction, then set the speed and strength. Water, smoke, clouds and hair can drift in a loop that closes without a seam

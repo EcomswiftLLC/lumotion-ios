@@ -1,4 +1,4 @@
-Make a still photo move. Lumotion turns one photo into a seamless looping animation and one short video into a cinemagraph, all on your iPhone or iPad. Paint where the motion goes, add depth, rain or sparkles, then export an MP4 or a GIF. It is free, there is no account, and nothing is uploaded.
+Make a still photo move. Lumotion turns one photo into a seamless looping animation and one short video into a cinemagraph, all on your iPhone or iPad. Paint where the motion goes, add depth, rain or sparkles, then export an MP4 or a GIF. It is free, there is no account, and your photos and videos are never uploaded.
 
 PAINT THE MOTION
 - Flow brush: paint an area, draw arrows to set the direction, then set the speed and strength. Water, smoke, clouds and hair can drift in a loop that closes without a seam

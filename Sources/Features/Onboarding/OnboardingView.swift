@@ -72,7 +72,7 @@ struct OnboardingView: View {
                 .lineSpacing(-2)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            Text("Turn a photo into a loop you can post. Nothing is uploaded.")
+            Text("Turn a photo into a loop you can post. Your photos are never uploaded.")
                 .font(LM.Font.body)
                 .foregroundStyle(LM.Palette.mist)
                 .padding(.top, LM.Space.s)

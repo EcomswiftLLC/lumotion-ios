@@ -27,16 +27,16 @@ VIOLET = (126, 132, 232)
 
 # (capture name, headline lines, supporting line). Copy is limited to what the app does (docs/store/listing/description.txt).
 SLIDES = [
-    ("editor-flow", ["Paint the flow,", "draw the way."], "Brush an area, draw arrows, set the speed."),
+    ("editor-flow", ["Paint the flow,", "draw the way."], "Brush an area, then draw arrows to guide it."),
     ("editor-video", ["Cinemagraphs", "from your video."], "Choose a loop, freeze a frame, paint the motion."),
     ("editor-depth", ["Depth that moves", "with the camera."], "Near parts of the photo move more than far ones."),
     ("editor-overlays", ["Twenty overlays,", "rain to fireworks."], "Stack rain, snow, fireflies, sparkles and more."),
     ("editor-presets", ["18 Magic presets,", "one tap each."], "Starting points you can change completely."),
     ("editor-effects", ["Bring the whole", "picture to life."], "Ripples, waves, wind sway, heat haze, shimmer."),
     ("editor-camera", ["Move the camera", "through the photo."], "Zoom, pan, drift, rotate and handheld shake."),
-    ("editor-looks", ["24 looks and", "adjust dials."], "Plus film grain, text and stickers."),
+    ("editor-looks", ["24 looks and", "adjust dials."], "Set the strength, then fine-tune the light."),
     ("export", ["Export MP4,", "GIF or still."], "No watermark. Sizes up to what your device supports."),
-    ("home-filled", ["Everything stays", "on your device."], "No account needed. Your photos are never uploaded."),
+    ("home-filled", ["Your photos stay", "on your device."], "No account needed. Videos are never uploaded either."),
 ]
 
 
