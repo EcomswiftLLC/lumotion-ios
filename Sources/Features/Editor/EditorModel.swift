@@ -76,7 +76,6 @@ final class EditorModel: ObservableObject {
     @Published var selectedEffect: UUID?
     @Published var selectedOverlay: UUID?
     @Published var selectedText: UUID?
-    @Published var selectedSticker: UUID?
 
     // History
     @Published private(set) var canUndo = false

@@ -11,8 +11,8 @@ Top: close, undo, redo, Export. Under the preview: play, scrub, and a compare bu
 Tools: Presets, Flow, Video (video projects), Camera, Depth (photo projects), Effects, Overlays, Looks, Text, Audio, Canvas, Timing, Layers.
 Gestures:
 - Flow: paint on the preview, erase, or drag to draw arrows. Other brushes (anchors, depth, effect area, live area) paint the same way.
-- Text and stickers: drag to move, pinch to resize, twist to rotate.
-- Text and stickers: tap one to select it.
+- Text: drag to move, pinch to resize, twist to rotate.
+- Text: tap one to select it.
 - Canvas: when the photo fills the frame, drag to move the crop and pinch to zoom.
 - Dials: drag sideways; DOUBLE-TAP to reset.
 - Video: drag the strip handles to choose the loop.

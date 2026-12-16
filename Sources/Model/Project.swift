@@ -4,7 +4,7 @@ import CoreGraphics
 // MARK: - Primitives
 
 /// A point in normalised coordinates: x and y run 0...1 across the width and height of whatever space the value lives in
-/// (the source photo for strokes and arrows, the canvas for text and stickers). Origin is the top left, y grows downwards.
+/// (the source photo for strokes and arrows, the canvas for text). Origin is the top left, y grows downwards.
 /// Encoded as a compact `[x, y]` pair so long brush strokes stay small on disk.
 struct NPoint: Codable, Hashable {
     var x: Double
@@ -214,7 +214,6 @@ struct Project: Codable, Hashable, Identifiable {
     var overlays: [OverlayLayer] = []
     var look: Look = Look()
     var texts: [TextLayer] = []
-    var stickers: [StickerLayer] = []
     var audio: AudioTrackSpec? = nil
     var cinemagraph: CinemagraphSettings = CinemagraphSettings()
     /// The preset this project started from, if any (see `PresetLibrary`).
@@ -246,7 +245,7 @@ struct Project: Codable, Hashable, Identifiable {
     // Lenient decoding (see ProjectDecoding.swift): a file with missing or unknown fields still opens.
     enum CodingKeys: String, CodingKey {
         case schemaVersion, id, title, createdAt, modifiedAt, source, canvas, loop, flowRegions, anchors, camera, parallax
-        case livingEffects, overlays, look, texts, stickers, audio, cinemagraph, presetID, holdSubject
+        case livingEffects, overlays, look, texts, audio, cinemagraph, presetID, holdSubject
     }
 
     init(from decoder: Decoder) throws {
@@ -267,7 +266,6 @@ struct Project: Codable, Hashable, Identifiable {
         overlays = c.list("overlays")
         look = c.get("look", Look())
         texts = c.list("texts")
-        stickers = c.list("stickers")
         audio = c.opt("audio")
         cinemagraph = c.get("cinemagraph", CinemagraphSettings())
         presetID = c.opt("presetID")
@@ -280,7 +278,7 @@ struct Project: Codable, Hashable, Identifiable {
             && !flowRegions.contains { $0.enabled && $0.isPainted && $0.hasDirection }
             && !livingEffects.contains { $0.enabled && $0.strength > 0 }
             && !overlays.contains { $0.enabled && $0.intensity > 0 }
-            && texts.isEmpty && stickers.isEmpty
+            && texts.isEmpty
             && look.flicker.amount <= 0 && !(look.animatedGrain && look.adjust.grain > 0)
     }
 }

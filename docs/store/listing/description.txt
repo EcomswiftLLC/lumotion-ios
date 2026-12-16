@@ -23,7 +23,7 @@ MAGIC PRESETS
 
 LOOKS, TEXT AND SOUND
 - 24 looks, adjustment dials and animated film grain
-- Text and emoji stickers with entrance and exit animations
+- Text with entrance and exit animations
 - Add an audio file of your own, with trim, volume and fade. Lumotion does not include music
 
 EXPORT YOUR WAY

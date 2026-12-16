@@ -312,7 +312,7 @@ final class EngineRenderTests: XCTestCase {
         XCTAssertLessThan(c, b - 3)
     }
 
-    func testTextAndStickersAreDrawn() {
+    func testTextIsDrawn() {
         let base = Fixture.project()
         var text = base
         var layer = TextLayer(text: "LOOP")
@@ -323,13 +323,6 @@ final class EngineRenderTests: XCTestCase {
         let plain = Fixture.bytes(Fixture.engine(base), time: 0.5, longEdge: 160)
         let withText = Fixture.bytes(Fixture.engine(text), time: 0.5, longEdge: 160)
         XCTAssertGreaterThan(Fixture.meanDiff(plain, withText), 0.2, "text was not drawn")
-        var sticker = base
-        var s = StickerLayer(emoji: "A")
-        s.size = 0.4
-        s.entrance = LayerAnimation(kind: .none, duration: 0.2)
-        sticker.stickers = [s]
-        let withSticker = Fixture.bytes(Fixture.engine(sticker), time: 0.5, longEdge: 160)
-        XCTAssertGreaterThan(Fixture.meanDiff(plain, withSticker), 0.1, "sticker was not drawn")
         // A text that enters later is not there at the start.
         var late = layer
         late.startTime = 1.5
@@ -414,11 +407,9 @@ final class EngineRenderTests: XCTestCase {
     func testPresetsKeepTextAndAudio() {
         var base = Fixture.project()
         base.texts = [TextLayer(text: "Hello")]
-        base.stickers = [StickerLayer(emoji: "A")]
         base.audio = AudioTrackSpec(fileName: "audio.m4a", displayName: "Song")
         let applied = PresetLibrary.apply("dream-sparkle", to: base)
         XCTAssertEqual(applied.texts, base.texts)
-        XCTAssertEqual(applied.stickers, base.stickers)
         XCTAssertEqual(applied.audio, base.audio)
     }
 

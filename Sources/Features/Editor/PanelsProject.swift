@@ -349,27 +349,18 @@ struct LayersPanel: View {
                     }
                 }
             }
-            if !project.texts.isEmpty || !project.stickers.isEmpty {
-                PanelSection(title: "Text and stickers") {
+            if !project.texts.isEmpty {
+                PanelSection(title: "Text") {
                     let texts = project.texts
                     ForEach(Array(texts.enumerated()), id: \.element.id) { index, layer in
                         LayerRow(
                             title: layer.text.isEmpty ? "Empty text" : layer.text,
                             symbol: "textformat",
                             enabled: model.binding(\.texts, id: layer.id, \.enabled, fallback: true),
-                            onSelect: { model.selectedText = layer.id; model.selectedSticker = nil; open(.text) },
+                            onSelect: { model.selectedText = layer.id; open(.text) },
                             onMoveUp: index > 0 ? { model.mutate { $0.texts.shift(index, by: -1) } } : nil,
                             onMoveDown: index < texts.count - 1 ? { model.mutate { $0.texts.shift(index, by: 1) } } : nil,
                             onDelete: { model.mutate { $0.texts.removeAll { $0.id == layer.id } } }
-                        )
-                    }
-                    ForEach(project.stickers) { layer in
-                        LayerRow(
-                            title: layer.emoji,
-                            symbol: "face.smiling",
-                            enabled: model.binding(\.stickers, id: layer.id, \.enabled, fallback: true),
-                            onSelect: { model.selectedSticker = layer.id; model.selectedText = nil; open(.text) },
-                            onDelete: { model.mutate { $0.stickers.removeAll { $0.id == layer.id } } }
                         )
                     }
                 }
@@ -389,7 +380,7 @@ struct LayersPanel: View {
 
     private func isEmpty(_ project: Project) -> Bool {
         project.flowRegions.isEmpty && project.anchors.isEmpty && project.camera.kind == .none && !project.parallax.enabled
-            && project.livingEffects.isEmpty && project.overlays.isEmpty && project.texts.isEmpty && project.stickers.isEmpty && project.audio == nil
+            && project.livingEffects.isEmpty && project.overlays.isEmpty && project.texts.isEmpty && project.audio == nil
     }
 
     private func open(_ tool: EditorTool) {

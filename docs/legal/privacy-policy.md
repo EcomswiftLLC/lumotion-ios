@@ -25,7 +25,7 @@ This policy explains what Lumotion does with information. The short version: you
 
 You choose which photos and videos to open. Lumotion reads them through the iOS photo picker, so it does not need access to your whole photo library. You can also take a photo with the camera (Lumotion asks for camera permission when you choose to), import a file from the Files app, or start from one of the sample photos built into the app. When you save a result to your photo library, Lumotion asks for add-only permission, which lets it add new videos, GIFs and pictures and does not let it read the rest of your library.
 
-All processing happens on your device: the animation, the Flow brush, camera motion, 3D parallax, overlays, filters, text and stickers, the cinemagraph loop, and the export to MP4, GIF or a still image. Finding the main subject for depth effects uses Apple's Vision framework on your device. If you add your own audio file for a video, it is read from the file you pick and mixed on your device. Lumotion does not record audio and does not use the microphone. Your photos, videos and audio are not sent to Ecom Swift LLC, to Google, or to any server or AI service, and they are not used to train any model.
+All processing happens on your device: the animation, the Flow brush, camera motion, 3D parallax, overlays, filters, text, the cinemagraph loop, and the export to MP4, GIF or a still image. Finding the main subject for depth effects uses Apple's Vision framework on your device. If you add your own audio file for a video, it is read from the file you pick and mixed on your device. Lumotion does not record audio and does not use the microphone. Your photos, videos and audio are not sent to Ecom Swift LLC, to Google, or to any server or AI service, and they are not used to train any model.
 
 Your projects (the source photo or video and the settings you chose) are saved in the app's own storage on your device so you can reopen them. They are never sent anywhere.
 
@@ -56,6 +56,8 @@ To show and measure ads, the Google Mobile Ads SDK in the app may collect and us
 - device, operating system and app information and diagnostic information such as crashes and performance
 
 We do not receive this data and we do not combine it with anything we hold. Google's use of the data is described in the Google Privacy Policy (https://policies.google.com/privacy) and on the page "How Google uses information from sites or apps that use our services" (https://policies.google.com/technologies/partner-sites).
+
+**Who we share data with, and how it is protected.** Google is the only third party that receives data through the app, for ads and the ad consent form. We share data only with third parties that give it the same or equal protection as this policy describes.
 
 Some US state privacy laws treat advertising of this kind as "sharing" or "targeted advertising". Lumotion does not sell your photos or videos. You can limit ad personalisation as described in the next section.
 

@@ -190,22 +190,18 @@ extension EditorModel {
         selectedArrow = nil
     }
 
-    /// Moves the selected text or sticker by a share of the preview.
+    /// Moves the selected text by a share of the preview.
     func nudgeSelectedLayer(dx: Double, dy: Double) {
         func moved(_ p: NPoint) -> NPoint { NPoint(min(max(p.x + dx, 0), 1), min(max(p.y + dy, 0), 1)) }
         if let id = selectedText {
             mutate { p in if let i = p.texts.firstIndex(where: { $0.id == id }) { p.texts[i].center = moved(p.texts[i].center) } }
-        } else if let id = selectedSticker {
-            mutate { p in if let i = p.stickers.firstIndex(where: { $0.id == id }) { p.stickers[i].center = moved(p.stickers[i].center) } }
         }
     }
 
-    /// Makes the selected text or sticker larger or smaller.
+    /// Makes the selected text larger or smaller.
     func scaleSelectedLayer(by factor: Double) {
         if let id = selectedText {
             mutate { p in if let i = p.texts.firstIndex(where: { $0.id == id }) { p.texts[i].scale = min(max(p.texts[i].scale * factor, 0.2), 6) } }
-        } else if let id = selectedSticker {
-            mutate { p in if let i = p.stickers.firstIndex(where: { $0.id == id }) { p.stickers[i].scale = min(max(p.stickers[i].scale * factor, 0.2), 6) } }
         }
     }
 
@@ -304,8 +300,8 @@ struct CanvasStage: View {
     /// Tells a VoiceOver user what the actions of the preview do right now.
     private var accessibilityHint: String {
         if model.paintTarget != nil { return "Painting. Use the actions menu to paint an area or add arrows without dragging." }
-        if model.tool == .text && (model.selectedText != nil || model.selectedSticker != nil) {
-            return "A text or sticker is selected. Use the actions menu to move or resize it."
+        if model.tool == .text && model.selectedText != nil {
+            return "A text is selected. Use the actions menu to move or resize it."
         }
         if model.tool == .canvas && model.project.canvas.fit == .fill { return "Use the actions menu to move the crop or zoom." }
         return ""
@@ -376,7 +372,7 @@ struct StageAccessibilityActions: ViewModifier {
                     Button("Remove last stroke") { model.removeLastStroke(target: target) }
                     Button("Remove all strokes") { model.clearStrokes(target: target) }
                 }
-            } else if model.tool == .text && (model.selectedText != nil || model.selectedSticker != nil) {
+            } else if model.tool == .text && model.selectedText != nil {
                 Button("Move up") { model.nudgeSelectedLayer(dx: 0, dy: -0.05) }
                 Button("Move down") { model.nudgeSelectedLayer(dx: 0, dy: 0.05) }
                 Button("Move left") { model.nudgeSelectedLayer(dx: -0.05, dy: 0) }
@@ -643,7 +639,7 @@ struct PaintOverlay: View {
     }
 }
 
-// MARK: - Text and sticker placement
+// MARK: - Text placement
 
 struct LayerOverlay: View {
     @ObservedObject var model: EditorModel
@@ -658,9 +654,6 @@ struct LayerOverlay: View {
             let height = layer.size * Double(size.height) * layer.scale
             let width = height * 0.55 * Double(max(layer.text.count, 1))
             return (layer.center, CGFloat(max(min(width, Double(size.width)) / 2, 24)))
-        }
-        if let id = model.selectedSticker, let layer = model.project.stickers.first(where: { $0.id == id }) {
-            return (layer.center, CGFloat(max(layer.size * Double(size.height) * layer.scale * 0.6, 24)))
         }
         return nil
     }
@@ -688,17 +681,13 @@ struct LayerOverlay: View {
 
     private func select(near location: CGPoint) {
         let target = NPoint(Double(location.x / max(size.width, 1)), Double(location.y / max(size.height, 1)))
-        var best: (kind: Int, id: UUID, distance: Double)?
+        var best: (id: UUID, distance: Double)?
         for layer in model.project.texts {
             let d = hypot((layer.center.x - target.x) * Double(size.width), (layer.center.y - target.y) * Double(size.height))
-            if d < (best?.distance ?? 80) { best = (0, layer.id, d) }
-        }
-        for layer in model.project.stickers {
-            let d = hypot((layer.center.x - target.x) * Double(size.width), (layer.center.y - target.y) * Double(size.height))
-            if d < (best?.distance ?? 80) { best = (1, layer.id, d) }
+            if d < (best?.distance ?? 80) { best = (layer.id, d) }
         }
         guard let best else { return }
-        if best.kind == 0 { model.selectedText = best.id; model.selectedSticker = nil } else { model.selectedSticker = best.id; model.selectedText = nil }
+        model.selectedText = best.id
     }
 
     private var dragGesture: some Gesture {
@@ -738,37 +727,29 @@ struct LayerOverlay: View {
 
     private var currentScale: Double? {
         if let id = model.selectedText { return model.project.texts.first(where: { $0.id == id })?.scale }
-        if let id = model.selectedSticker { return model.project.stickers.first(where: { $0.id == id })?.scale }
         return nil
     }
 
     private var currentRotation: Double? {
         if let id = model.selectedText { return model.project.texts.first(where: { $0.id == id })?.rotation }
-        if let id = model.selectedSticker { return model.project.stickers.first(where: { $0.id == id })?.rotation }
         return nil
     }
 
     private func setCenter(_ point: NPoint) {
         if let id = model.selectedText {
             model.mutate("move-\(id)") { p in if let i = p.texts.firstIndex(where: { $0.id == id }) { p.texts[i].center = point } }
-        } else if let id = model.selectedSticker {
-            model.mutate("move-\(id)") { p in if let i = p.stickers.firstIndex(where: { $0.id == id }) { p.stickers[i].center = point } }
         }
     }
 
     private func setScale(_ value: Double) {
         if let id = model.selectedText {
             model.mutate("scale-\(id)") { p in if let i = p.texts.firstIndex(where: { $0.id == id }) { p.texts[i].scale = value } }
-        } else if let id = model.selectedSticker {
-            model.mutate("scale-\(id)") { p in if let i = p.stickers.firstIndex(where: { $0.id == id }) { p.stickers[i].scale = value } }
         }
     }
 
     private func setRotation(_ value: Double) {
         if let id = model.selectedText {
             model.mutate("rotate-\(id)") { p in if let i = p.texts.firstIndex(where: { $0.id == id }) { p.texts[i].rotation = value } }
-        } else if let id = model.selectedSticker {
-            model.mutate("rotate-\(id)") { p in if let i = p.stickers.firstIndex(where: { $0.id == id }) { p.stickers[i].rotation = value } }
         }
     }
 }

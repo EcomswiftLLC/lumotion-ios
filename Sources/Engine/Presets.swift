@@ -29,7 +29,7 @@ enum PresetLibrary {
 
     static func info(for id: String) -> PresetInfo? { all.first { $0.id == id } }
 
-    /// Returns `base` with the preset applied: source, canvas, text, stickers, audio and title are kept; flow, effects,
+    /// Returns `base` with the preset applied: source, canvas, text, audio and title are kept; flow, effects,
     /// overlays, camera, parallax and look are replaced. Unknown ids return `base` unchanged.
     static func apply(_ id: String, to base: Project) -> Project {
         guard info(for: id) != nil else { return base }
@@ -159,7 +159,7 @@ enum PresetLibrary {
         return p
     }
 
-    /// Takes the motion, weather, camera and look off again. Source, canvas, text, stickers, audio and title are kept.
+    /// Takes the motion, weather, camera and look off again. Source, canvas, text, audio and title are kept.
     static func remove(from base: Project) -> Project {
         var p = base
         p.flowRegions = []

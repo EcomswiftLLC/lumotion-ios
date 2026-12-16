@@ -138,7 +138,6 @@ enum DebugFixtures {
         var text = TextLayer(text: "Golden hour")
         text.center = NPoint(0.5, 0.84)
         project.texts = [text]
-        project.stickers = [StickerLayer(emoji: "✨")]
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("LumotionDebugStore", isDirectory: true)
         let model = EditorModel(project: project, assets: SourceAssets(still: image.cgImage), store: ProjectStore(rootURL: folder))
         model.isPlaying = false

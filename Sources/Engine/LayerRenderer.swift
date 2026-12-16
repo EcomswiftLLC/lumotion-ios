@@ -2,7 +2,7 @@ import Foundation
 import CoreGraphics
 import UIKit
 
-/// Draws text and emoji stickers over a finished frame, with their entrance, exit and idle animations.
+/// Draws text layers over a finished frame, with their entrance, exit and idle animations.
 enum LayerRenderer {
     /// What an animation does to a layer at some progress.
     struct AnimationState {
@@ -59,10 +59,9 @@ enum LayerRenderer {
     }
 
     /// Draws all enabled layers for the time `time` (seconds, wrapped into the loop) into `buffer`.
-    static func draw(texts: [TextLayer], stickers: [StickerLayer], loop: LoopSpec, time: Double, into buffer: PixelBuffer) {
+    static func draw(texts: [TextLayer], loop: LoopSpec, time: Double, into buffer: PixelBuffer) {
         let visibleTexts = texts.filter { $0.enabled && !$0.text.isEmpty }
-        let visibleStickers = stickers.filter { $0.enabled && !$0.emoji.isEmpty }
-        if visibleTexts.isEmpty && visibleStickers.isEmpty { return }
+        if visibleTexts.isEmpty { return }
         let duration = loop.clampedDuration
         var tt = time.truncatingRemainder(dividingBy: duration)
         if tt < 0 { tt += duration }
@@ -81,13 +80,6 @@ enum LayerRenderer {
                 let revealCount = anim.state.reveal >= 1 ? n : Int((anim.state.reveal * Double(n)).rounded(.down))
                 if revealCount <= 0 { continue }
                 guard let image = textImage(t, pointSize: pixelSize, revealCount: revealCount) else { continue }
-                place(image, common: common, anim: anim, ctx: ctx, w: Double(w), h: Double(h))
-            }
-            for s in visibleStickers {
-                let common = Common(enabled: true, center: s.center, rotation: s.rotation, scale: s.scale, entrance: s.entrance, exit: s.exit,
-                                    idle: s.idle, start: s.startTime, end: s.endTime)
-                guard let anim = animation(common, time: tt, phase: phase, duration: duration) else { continue }
-                guard let image = emojiImage(s.emoji, pointSize: min(4000, max(6, s.size * Double(h)))) else { continue }
                 place(image, common: common, anim: anim, ctx: ctx, w: Double(w), h: Double(h))
             }
         }
@@ -152,7 +144,7 @@ enum LayerRenderer {
     private static var cacheOrder: [Int] = []
     private static var cacheBytes = 0
 
-    /// Most bytes of text and emoji bitmaps kept at once: 3 percent of the device memory, between 16 and 48 MB.
+    /// Most bytes of text bitmaps kept at once: 3 percent of the device memory, between 16 and 48 MB.
     static var cacheByteBudget: Int {
         let ram = Int(min(ProcessInfo.processInfo.physicalMemory, UInt64(Int.max / 4)))
         return min(48 * 1024 * 1024, max(16 * 1024 * 1024, ram / 100 * 3))
@@ -166,7 +158,7 @@ enum LayerRenderer {
     }
     #endif
 
-    /// Drops every cached text and emoji bitmap (memory warnings).
+    /// Drops every cached text bitmap (memory warnings).
     static func clearCache() {
         cacheLock.lock()
         cache.removeAll(); cacheOrder.removeAll(); cacheBytes = 0
@@ -279,27 +271,6 @@ enum LayerRenderer {
         // with near-identical pictures. Only the finished text is kept, one entry per text layer.
         if revealCount < t.text.count { return build() }
         return cached(key, make: build)
-    }
-
-    private static func emojiImage(_ emoji: String, pointSize: Double) -> CGImage? {
-        var hasher = Hasher()
-        hasher.combine(emoji); hasher.combine(Int(pointSize.rounded())); hasher.combine("emoji")
-        let key = hasher.finalize()
-        return cached(key) {
-            let size = CGFloat(pointSize)
-            let font = UIFont.systemFont(ofSize: size)
-            let string = NSAttributedString(string: emoji, attributes: [.font: font])
-            let bounds = string.boundingRect(with: CGSize(width: 4000, height: 4000), options: [.usesLineFragmentOrigin], context: nil)
-            let canvas = CGSize(width: max(1, ceil(bounds.width + size * 0.2)), height: max(1, ceil(bounds.height + size * 0.2)))
-            let format = UIGraphicsImageRendererFormat()
-            format.scale = 1
-            format.opaque = false
-            let renderer = UIGraphicsImageRenderer(size: canvas, format: format)
-            let image = renderer.image { _ in
-                string.draw(at: CGPoint(x: size * 0.1, y: size * 0.1))
-            }
-            return image.cgImage
-        }
     }
 }
 

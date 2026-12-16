@@ -83,7 +83,7 @@ struct Look: Codable, Hashable {
     var isNeutralForColor: Bool { (filter == .original || intensity <= 0) && adjust.isNeutralForColor }
 }
 
-// MARK: - Text and stickers
+// MARK: - Text
 
 enum LayerAnimationKind: String, Codable, Hashable, CaseIterable, Identifiable {
     case none, fade, slideUp, slideDown, slideLeft, slideRight, pop, typewriter, float
@@ -136,25 +136,6 @@ struct TextLayer: Codable, Hashable, Identifiable {
     var enabled: Bool = true
 
     init(id: UUID = UUID(), text: String) { self.id = id; self.text = text }
-}
-
-struct StickerLayer: Codable, Hashable, Identifiable {
-    var id: UUID = UUID()
-    /// An emoji (or any short string) drawn with the system emoji font.
-    var emoji: String
-    /// Height as a share of the canvas height.
-    var size: Double = 0.14
-    var center: NPoint = .center
-    var rotation: Double = 0
-    var scale: Double = 1
-    var entrance: LayerAnimation = LayerAnimation(kind: .pop, duration: 0.5)
-    var exit: LayerAnimation = LayerAnimation(kind: .none, duration: 0.5)
-    var idle: LayerIdle = .none
-    var startTime: Double = 0
-    var endTime: Double? = nil
-    var enabled: Bool = true
-
-    init(id: UUID = UUID(), emoji: String) { self.id = id; self.emoji = emoji }
 }
 
 // MARK: - Audio

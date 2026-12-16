@@ -532,8 +532,8 @@ final class RenderEngine {
             if let l = layers.overAdditive { PixelOps.add(frame, layer: l, holdout: nil) }
         }
 
-        // 6. Text and stickers
-        LayerRenderer.draw(texts: project.texts, stickers: project.stickers, loop: loop, time: time, into: frame)
+        // 6. Text
+        LayerRenderer.draw(texts: project.texts, loop: loop, time: time, into: frame)
 
         // 7. Grain and flicker
         PostFX.apply(look: project.look, buffer: frame, phase: p, loop: loop)

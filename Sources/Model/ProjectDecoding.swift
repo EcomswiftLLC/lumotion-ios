@@ -272,23 +272,6 @@ extension TextLayer {
     }
 }
 
-extension StickerLayer {
-    init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: DynamicKey.self)
-        self.init(id: c.get("id", UUID()), emoji: try c.need("emoji"))
-        size = c.get("size", size)
-        center = c.get("center", center)
-        rotation = c.get("rotation", rotation)
-        scale = c.get("scale", scale)
-        entrance = c.get("entrance", entrance)
-        self.exit = c.get("exit", self.exit)
-        idle = c.get("idle", idle)
-        startTime = c.get("startTime", startTime)
-        endTime = c.opt("endTime")
-        enabled = c.get("enabled", enabled)
-    }
-}
-
 extension AudioTrackSpec {
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: DynamicKey.self)

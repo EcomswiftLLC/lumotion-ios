@@ -28,9 +28,6 @@ final class EngineModelTests: XCTestCase {
         var text = TextLayer(text: "Hello, world")
         text.design = .monospaced; text.weight = .heavy; text.outline = RGBAColor(0, 0, 0); text.endTime = 3.5
         p.texts = [text]
-        var sticker = StickerLayer(emoji: "A")
-        sticker.idle = .sway
-        p.stickers = [sticker]
         p.audio = AudioTrackSpec(fileName: "audio.m4a", displayName: "Song", trimStart: 1, trimEnd: 4, volume: 0.6, fadeIn: 0.2, fadeOut: 0.8, loops: false, muted: false)
         p.cinemagraph.maskStrokes = [BrushStroke(points: [NPoint(0.2, 0.2)])]
         p.cinemagraph.pingPong = true
@@ -76,7 +73,7 @@ final class EngineModelTests: XCTestCase {
     func testOlderFilesWithMissingFieldsStillOpen() throws {
         let data = try JSONEncoder().encode(fullProject())
         var object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
-        for key in ["overlays", "livingEffects", "look", "presetID", "cinemagraph", "texts", "stickers", "audio", "parallax", "camera", "anchors", "flowRegions"] {
+        for key in ["overlays", "livingEffects", "look", "presetID", "cinemagraph", "texts", "audio", "parallax", "camera", "anchors", "flowRegions"] {
             object.removeValue(forKey: key)
         }
         let trimmed = try JSONSerialization.data(withJSONObject: object)

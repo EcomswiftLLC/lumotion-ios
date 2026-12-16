@@ -303,7 +303,7 @@ struct OverlaysPanel: View {
     }
 }
 
-// MARK: - Text and stickers
+// MARK: - Text
 
 extension EditorModel {
     func addText() {
@@ -311,39 +311,16 @@ extension EditorModel {
         layer.center = NPoint(0.5, 0.82)
         mutate { $0.texts.append(layer) }
         selectedText = layer.id
-        selectedSticker = nil
-        LMHaptics.tap()
-    }
-
-    func addSticker(_ emoji: String) {
-        var layer = StickerLayer(emoji: emoji)
-        layer.center = NPoint(0.5, 0.5)
-        mutate { $0.stickers.append(layer) }
-        selectedSticker = layer.id
-        selectedText = nil
         LMHaptics.tap()
     }
 }
 
 struct TextPanel: View {
     @ObservedObject var model: EditorModel
-    @State private var showsStickers = false
-
-    private static let emoji = [
-        "✨", "🌟", "💫", "🔥", "❤️", "💛", "🌸", "🌿", "🍂", "❄️",
-        "☀️", "🌙", "⭐️", "🌈", "☁️", "⚡️", "🌊", "🦋", "🕊️", "🎈",
-        "🎉", "🎵", "📍", "👑", "💎", "🪩", "🍀", "🌹", "🦄", "🐚",
-    ]
-
     var body: some View {
         PanelBody {
-            OptionChips(
-                options: [false, true],
-                selection: $showsStickers,
-                title: { $0 ? "Stickers" : "Text" }
-            )
             PanelNote(text: "Drag a layer on the photo to move it. Pinch to resize and twist to rotate.")
-            if showsStickers { stickerSection } else { textSection }
+            textSection
         }
     }
 
@@ -363,7 +340,7 @@ struct TextPanel: View {
                 symbol: "textformat",
                 selected: selectedText?.id == layer.id,
                 enabled: model.binding(\.texts, id: layer.id, \.enabled, fallback: true),
-                onSelect: { model.selectedText = layer.id; model.selectedSticker = nil },
+                onSelect: { model.selectedText = layer.id },
                 onDelete: {
                     model.mutate { $0.texts.removeAll { $0.id == layer.id } }
                     if model.selectedText == layer.id { model.selectedText = nil }
@@ -405,55 +382,6 @@ struct TextPanel: View {
                 idle: model.binding(\.texts, id: id, \.idle, fallback: LayerIdle.none),
                 start: model.binding(\.texts, id: id, \.startTime, fallback: 0),
                 end: model.binding(\.texts, id: id, \.endTime, fallback: nil)
-            )
-        }
-    }
-
-    // MARK: Stickers
-
-    private var selectedSticker: StickerLayer? {
-        let id = model.selectedSticker ?? model.project.stickers.first?.id
-        return model.project.stickers.first { $0.id == id }
-    }
-
-    @ViewBuilder
-    private var stickerSection: some View {
-        PanelSection(title: "Add a sticker") {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 48), spacing: 6)], spacing: 6) {
-                ForEach(Self.emoji, id: \.self) { symbol in
-                    Button { model.addSticker(symbol) } label: {
-                        Text(symbol)
-                            .font(.system(size: 28))
-                            .frame(width: 48, height: 48)
-                            .background(LM.Palette.graphite, in: RoundedRectangle(cornerRadius: LM.Radius.chip, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text("Add sticker \(symbol)"))
-                }
-            }
-        }
-        ForEach(model.project.stickers) { layer in
-            LayerRow(
-                title: layer.emoji,
-                symbol: "face.smiling",
-                selected: selectedSticker?.id == layer.id,
-                enabled: model.binding(\.stickers, id: layer.id, \.enabled, fallback: true),
-                onSelect: { model.selectedSticker = layer.id; model.selectedText = nil },
-                onDelete: {
-                    model.mutate { $0.stickers.removeAll { $0.id == layer.id } }
-                    if model.selectedSticker == layer.id { model.selectedSticker = nil }
-                }
-            )
-        }
-        if let layer = selectedSticker {
-            let id = layer.id
-            ParamDial(title: "Size", value: model.binding(\.stickers, id: id, \.size, fallback: 0.14), range: 0.03...0.5, defaultValue: 0.14, unit: "%", scale: 100)
-            animationSection(
-                entrance: model.binding(\.stickers, id: id, \.entrance, fallback: LayerAnimation(kind: .pop, duration: 0.5)),
-                exit: model.binding(\.stickers, id: id, \.exit, fallback: LayerAnimation(kind: .none, duration: 0.5)),
-                idle: model.binding(\.stickers, id: id, \.idle, fallback: LayerIdle.none),
-                start: model.binding(\.stickers, id: id, \.startTime, fallback: 0),
-                end: model.binding(\.stickers, id: id, \.endTime, fallback: nil)
             )
         }
     }

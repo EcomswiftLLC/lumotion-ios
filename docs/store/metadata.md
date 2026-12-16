@@ -10,8 +10,8 @@ Naming rule: search keywords first, brand last, one colon. The check script enfo
 | Home screen name | Lumotion | short on purpose, long names truncate |
 | Promotional text | see below | 107 of 170 |
 | Keywords | cinemograph,loop,live,gif,parallax,motion,living,video,animate,flow,rain,snow,overlay,3d,depth,wind | 99 of 100 |
-| Description | see below | 3213 of 4000 |
-| What's New (1.1.0) | see below | 146 of 4000 |
+| Description | see below | 3194 of 4000 |
+| What's New (1.1.0) | see below | 208 of 4000 |
 | Primary category | Photo & Video | |
 | Secondary category | Graphics & Design | |
 | Price | Free, ads (AdMob banner on Home only). No in-app purchases | |
@@ -36,7 +36,7 @@ Combinations such as "photo to video" or "living photo" are formed by Apple from
 Paint the flow, add depth and rain, export a seamless loop. Free, private and made on your iPhone and iPad.
 ```
 
-## Description (3213 of 4000)
+## Description (3194 of 4000)
 
 Honest wording: no star or review claims, no competitor names, no "AI", no claim a test cannot prove, and the ad model stated plainly.
 
@@ -66,7 +66,7 @@ MAGIC PRESETS
 
 LOOKS, TEXT AND SOUND
 - 24 looks, adjustment dials and animated film grain
-- Text and emoji stickers with entrance and exit animations
+- Text with entrance and exit animations
 - Add an audio file of your own, with trim, volume and fade. Lumotion does not include music
 
 EXPORT YOUR WAY
@@ -86,13 +86,13 @@ Questions or ideas? Write to support@ecomswiftllc.com.
 
 Facts behind the wording (re-verify against the shipped build before every submission, and edit the copy if a feature was cut): 20 overlays (`OverlayKind`), 24 looks plus Original (`ProjectLook`), 18 presets (`Sources/Engine/Presets.swift`), 11 living effects (`LivingEffectKind`), loops 1 to 15 s (`LoopSpec.durationRange`), fps 24/30/60 (`allowedFPS`), cinemagraph segment up to 6 s (`maxSegment`), MP4 H.264/HEVC, 2K needs 3.5 GB and 4K 5.5 GB of memory (`Exporter.supportedResolutions`), GIF and still image (JPG/PNG/HEIC), six aspect ratios, no music bundled.
 
-## What's New, version 1.1.0 (146 of 4000)
+## What's New, version 1.1.0 (208 of 4000)
 
 ```
-Saving and sharing now run straight away, with no video to watch. A banner on the Home screen is the only ad, and Settings has a Report an ad row.
+Saving and sharing now run straight away, with no video to watch. A banner on the Home screen is the only ad, and Settings has a Report an ad row. Emoji stickers have been removed; text layers are still here.
 ```
 
-## App Review notes (3147 of 4000)
+## App Review notes (3121 of 4000)
 
 ```
 Lumotion turns a photo into a looping animation and a short video into a cinemagraph, on the device. No account, no sign-in, no in-app purchases, no watermark, no remote switches.
@@ -108,8 +108,8 @@ Top: close, undo, redo, Export. Under the preview: play, scrub, and a compare bu
 Tools: Presets, Flow, Video (video projects), Camera, Depth (photo projects), Effects, Overlays, Looks, Text, Audio, Canvas, Timing, Layers.
 Gestures:
 - Flow: paint on the preview, erase, or drag to draw arrows. Other brushes (anchors, depth, effect area, live area) paint the same way.
-- Text and stickers: drag to move, pinch to resize, twist to rotate.
-- Text and stickers: tap one to select it.
+- Text: drag to move, pinch to resize, twist to rotate.
+- Text: tap one to select it.
 - Canvas: when the photo fills the frame, drag to move the crop and pinch to zoom.
 - Dials: drag sideways; DOUBLE-TAP to reset.
 - Video: drag the strip handles to choose the loop.

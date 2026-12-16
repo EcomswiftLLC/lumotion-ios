@@ -22,7 +22,6 @@ final class EngineAuditTests: XCTestCase {
         var text = TextLayer(text: "Hello")
         text.entrance = LayerAnimation(kind: .typewriter, duration: 1.2)
         p.texts = [text]
-        p.stickers = [StickerLayer(emoji: "A")]
         p.audio = AudioTrackSpec(fileName: "audio.m4a", displayName: "Song", trimStart: 1, trimEnd: 4, volume: 0.6, fadeIn: 0.2, fadeOut: 0.8, loops: false, muted: false)
         p.cinemagraph.stabilize = true
         p.camera = CameraMotion(kind: .zoomIn, amount: 0.7)
@@ -36,6 +35,15 @@ final class EngineAuditTests: XCTestCase {
 
     private func decode(_ object: [String: Any]) throws -> Project {
         try JSONDecoder().decode(Project.self, from: JSONSerialization.data(withJSONObject: object))
+    }
+
+    /// Projects saved by an earlier version can hold emoji stickers. They still open, without the stickers.
+    func testProjectWithStickersFromAnEarlierVersionStillOpens() throws {
+        var object = try jsonObject(richProject())
+        object["stickers"] = [["id": UUID().uuidString, "emoji": "A"]]
+        let decoded = try decode(object)
+        XCTAssertEqual(decoded.texts.first?.text, "Hello")
+        XCTAssertNil(try jsonObject(decoded)["stickers"])
     }
 
     func testNestedTypesWithMissingKeysTakeTheirDefaults() throws {
@@ -62,7 +70,6 @@ final class EngineAuditTests: XCTestCase {
         strip(["livingEffects"], keep: ["kind"])
         strip(["overlays"], keep: ["kind"])
         strip(["texts"], keep: ["text"])
-        strip(["stickers"], keep: ["emoji"])
         strip(["audio"], keep: ["fileName"])
         strip(["camera"], keep: ["kind"])
         strip(["parallax"], keep: ["enabled"])
@@ -83,7 +90,6 @@ final class EngineAuditTests: XCTestCase {
         XCTAssertEqual(decoded.overlays[0].direction, OverlayLayer.naturalDirection(.snow), "a missing direction falls back to the natural one")
         XCTAssertEqual(decoded.texts.first?.text, "Hello")
         XCTAssertEqual(decoded.texts.first?.entrance, LayerAnimation(kind: .fade, duration: 0.6))
-        XCTAssertEqual(decoded.stickers.first?.emoji, "A")
         XCTAssertEqual(decoded.audio?.fileName, "audio.m4a")
         XCTAssertEqual(decoded.audio?.displayName, "audio.m4a")
         XCTAssertEqual(decoded.audio?.volume, 1)
