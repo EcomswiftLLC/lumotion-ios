@@ -7,6 +7,7 @@ struct LumotionApp: App {
 
     init() {
         LMAppearance.configure()
+        ReviewTracker.shared.recordSessionStart()
         // Exports and imports left over from an earlier session are no longer needed.
         Exporter.clearOldExports(olderThan: 0)
         MediaLoader.clearImportFolder()

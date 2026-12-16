@@ -27,16 +27,18 @@ struct ExportActionBar: View {
 
             status
         }
+        .reviewPrompt(after: coordinator.successes,
+                      shareSheetOnScreen: coordinator.shareURL != nil || coordinator.filesURL != nil)
         .sheet(isPresented: Binding(get: { coordinator.shareURL != nil }, set: { if !$0 { coordinator.shareURL = nil } })) {
             if let url = coordinator.shareURL {
-                ShareSheet(urls: [url]) { coordinator.shareURL = nil }
+                ShareSheet(urls: [url]) { coordinator.sheetFinished(completed: $0) }
                     .presentationDetents([.medium, .large])
                     .ignoresSafeArea()
             }
         }
         .sheet(isPresented: Binding(get: { coordinator.filesURL != nil }, set: { if !$0 { coordinator.filesURL = nil } })) {
             if let url = coordinator.filesURL {
-                FilesExporter(url: url) { coordinator.filesURL = nil }
+                FilesExporter(url: url) { coordinator.sheetFinished(completed: $0) }
                     .ignoresSafeArea()
             }
         }

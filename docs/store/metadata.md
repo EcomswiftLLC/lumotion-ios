@@ -92,7 +92,7 @@ Facts behind the wording (re-verify against the shipped build before every submi
 Saving and sharing now run straight away, with no video to watch. A banner on the Home screen is the only ad, and Settings has a Report an ad row.
 ```
 
-## App Review notes (2752 of 4000)
+## App Review notes (3147 of 4000)
 
 ```
 Lumotion turns a photo into a looping animation and a short video into a cinemagraph, on the device. No account, no sign-in, no in-app purchases, no watermark, no remote switches.
@@ -129,7 +129,8 @@ ADS
 One banner at the end of the Home screen's scrolling content, labelled "Advertisement", only once you have a project and an ad has loaded. There are no other ads: no rewarded, interstitial or app-open ads.
 Settings shows "Ad privacy choices" only where Google requires it, and "Report an ad" opens an email to support.
 
-There is no automatic rating prompt.
+RATING PROMPT
+Apple's system prompt only, requested after a successful save or share once there are 3 of them and the app has been installed 2 days or opened 3 times; never while the share sheet or Files picker is open; at most once per version and every 120 days. Apple decides whether it appears. No question of our own comes first and nothing is offered for a rating. "Rate Lumotion" in Settings opens the App Store review page.
 
 PERMISSIONS
 Photos are picked with Apple's picker; saving asks for add-only access. Camera only if you tap "Camera". No microphone or location.

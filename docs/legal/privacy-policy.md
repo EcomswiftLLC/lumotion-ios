@@ -28,6 +28,8 @@ All processing happens on your device: the animation, the Flow brush, camera mot
 
 Your projects (the source photo or video and the settings you chose) are saved in the app's own storage on your device so you can reopen them. They are never sent anywhere.
 
+The app also keeps a few counts on your device (when it was installed, how often it was opened, how many saves and shares succeeded, and when Apple's rating prompt was last requested) to decide when to ask for a rating. They contain no personal information and are not sent anywhere.
+
 When you save or share a result, Lumotion gives the file to your photo library, the Files app or the iOS share sheet. Where it goes after that is your choice. We do not receive it.
 
 ## 3. Information we receive
