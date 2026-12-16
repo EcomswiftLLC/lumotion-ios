@@ -2,47 +2,46 @@ import Foundation
 import CoreGraphics
 import ImageIO
 
-/// Loads the built-in sample photos and clips that the brand pass bundles under `Sources/Resources/Samples`.
-/// Works whether the build keeps the `Samples` folder or flattens it into the bundle root. Returns nothing when a sample
-/// is not in the bundle, so the app can hide the sample row instead of showing a blank tile.
+/// The built-in sample photos and clips: exactly the ones `Sources/Resources/Samples/samples.json` lists, in that order.
+/// Nothing else in the app counts as a sample. The app icons sit in the bundle too and must never be offered as photos.
+/// An entry whose file is missing is left out, so the app never shows a blank tile for it.
 enum SampleLibrary {
-    private static let photoExtensions = ["jpg", "jpeg", "png", "heic"]
-    private static let videoExtensions = ["mp4", "mov", "m4v"]
-
-    private static func urls(_ extensions: [String], bundle: Bundle) -> [URL] {
-        var found = [URL]()
-        for ext in extensions {
-            found += bundle.urls(forResourcesWithExtension: ext, subdirectory: "Samples") ?? []
-            found += bundle.urls(forResourcesWithExtension: ext, subdirectory: "Samples/Videos") ?? []
-            found += bundle.urls(forResourcesWithExtension: ext, subdirectory: nil) ?? []
-        }
-        return found
-    }
-
-    /// The order the brand file asks for (samples.json), if present.
-    private static func preferredOrder(bundle: Bundle) -> [String] {
+    /// The entries of one list in samples.json ("photos" or "videos"). Works whether the build keeps the `Samples`
+    /// folder or flattens it into the bundle root.
+    static func entries(_ key: String, bundle: Bundle = .main) -> [[String: Any]] {
         let candidates = [bundle.url(forResource: "samples", withExtension: "json", subdirectory: "Samples"),
                           bundle.url(forResource: "samples", withExtension: "json")]
         for case let url? in candidates {
             guard let data = try? Data(contentsOf: url),
                   let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let photos = object["photos"] as? [[String: Any]] else { continue }
-            return photos.compactMap { ($0["file"] as? String).map { ($0 as NSString).deletingPathExtension } }
+                  let list = object[key] as? [[String: Any]] else { continue }
+            return list
         }
         return []
     }
 
-    /// File names (without extension) of the bundled sample photos: the order of samples.json first, then any others, sorted.
+    /// The listed files of one kind that are really in the bundle.
+    private static func listed(_ key: String, bundle: Bundle) -> [(name: String, url: URL)] {
+        entries(key, bundle: bundle).compactMap { entry in
+            guard let file = entry["file"] as? String else { return nil }
+            let path = file as NSString
+            let name = (path.lastPathComponent as NSString).deletingPathExtension
+            let folder = path.deletingLastPathComponent
+            let subdirectory = folder.isEmpty ? "Samples" : "Samples/" + folder
+            guard let url = bundle.url(forResource: name, withExtension: path.pathExtension, subdirectory: subdirectory)
+                    ?? bundle.url(forResource: name, withExtension: path.pathExtension) else { return nil }
+            return (name, url)
+        }
+    }
+
+    /// File names (without extension) of the sample photos, in the order of samples.json.
     static func availableNames(bundle: Bundle = .main) -> [String] {
-        let all = Set(urls(photoExtensions, bundle: bundle).map { $0.deletingPathExtension().lastPathComponent })
-        let preferred = preferredOrder(bundle: bundle).filter { all.contains($0) }
-        let rest = all.subtracting(preferred).sorted()
-        return preferred + rest
+        listed("photos", bundle: bundle).map { $0.name }
     }
 
     /// Decodes a bundled sample upright, at most `maxPixel` on the long side.
     static func image(named name: String, maxPixel: Int = 3000, bundle: Bundle = .main) -> CGImage? {
-        guard let url = urls(photoExtensions, bundle: bundle).first(where: { $0.deletingPathExtension().lastPathComponent == name }),
+        guard let url = listed("photos", bundle: bundle).first(where: { $0.name == name })?.url,
               let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
@@ -53,13 +52,13 @@ enum SampleLibrary {
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 
-    /// File names (without extension) of the bundled sample clips for cinemagraphs.
+    /// File names (without extension) of the sample clips for cinemagraphs, sorted.
     static func availableVideoNames(bundle: Bundle = .main) -> [String] {
-        Set(urls(videoExtensions, bundle: bundle).map { $0.deletingPathExtension().lastPathComponent }).sorted()
+        listed("videos", bundle: bundle).map { $0.name }.sorted()
     }
 
-    /// The file URL of a bundled sample clip.
+    /// The file URL of a sample clip.
     static func videoURL(named name: String, bundle: Bundle = .main) -> URL? {
-        urls(videoExtensions, bundle: bundle).first { $0.deletingPathExtension().lastPathComponent == name }
+        listed("videos", bundle: bundle).first { $0.name == name }?.url
     }
 }

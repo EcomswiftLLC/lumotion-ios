@@ -36,7 +36,7 @@ SLIDES = [
     ("editor-camera", ["Move the camera", "through the photo."], "Zoom, pan, drift, rotate and handheld shake."),
     ("editor-looks", ["24 looks and", "adjust dials."], "Plus film grain, text and stickers."),
     ("export", ["Export MP4,", "GIF or still."], "No watermark. Sizes up to what your device supports."),
-    ("home-filled", ["Everything stays", "on your device."], "No account. Free, with ads."),
+    ("home-filled", ["Everything stays", "on your device."], "No account needed. Your photos are never uploaded."),
 ]
 
 

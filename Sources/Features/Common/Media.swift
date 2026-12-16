@@ -184,18 +184,6 @@ struct VideoSampleRef: Identifiable, Hashable {
 
 /// Reads `samples.json` (titles, descriptions and photo credits) that ships with the bundled samples.
 enum SampleCatalog {
-    private static func entries(_ key: String, bundle: Bundle) -> [[String: Any]] {
-        let candidates = [bundle.url(forResource: "samples", withExtension: "json", subdirectory: "Samples"),
-                          bundle.url(forResource: "samples", withExtension: "json")]
-        for case let url? in candidates {
-            guard let data = try? Data(contentsOf: url),
-                  let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let list = object[key] as? [[String: Any]] else { continue }
-            return list
-        }
-        return []
-    }
-
     private static func baseName(_ file: String) -> String {
         ((file as NSString).lastPathComponent as NSString).deletingPathExtension
     }
@@ -204,7 +192,7 @@ enum SampleCatalog {
     static func videos(bundle: Bundle = .main) -> [VideoSampleRef] {
         let available = Set(SampleLibrary.availableVideoNames(bundle: bundle))
         var result: [VideoSampleRef] = []
-        for entry in entries("videos", bundle: bundle) {
+        for entry in SampleLibrary.entries("videos", bundle: bundle) {
             guard let file = entry["file"] as? String else { continue }
             let name = baseName(file)
             guard available.contains(name) else { continue }
@@ -218,12 +206,12 @@ enum SampleCatalog {
         let photos = Set(SampleLibrary.availableNames(bundle: bundle))
         let clips = Set(SampleLibrary.availableVideoNames(bundle: bundle))
         var lines: [String] = []
-        for entry in entries("photos", bundle: bundle) {
+        for entry in SampleLibrary.entries("photos", bundle: bundle) {
             guard let file = entry["file"] as? String, photos.contains(baseName(file)),
                   let title = entry["title"] as? String, let credit = entry["credit"] as? String else { continue }
             lines.append("\(title): \(credit)")
         }
-        for entry in entries("videos", bundle: bundle) {
+        for entry in SampleLibrary.entries("videos", bundle: bundle) {
             guard let file = entry["file"] as? String, clips.contains(baseName(file)),
                   let title = entry["title"] as? String, let credit = entry["credit"] as? String else { continue }
             lines.append("\(title) (video): \(credit)")

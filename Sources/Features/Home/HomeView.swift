@@ -415,11 +415,12 @@ struct HomeView: View {
     // MARK: Opening things
 
     private func loadSamples() async {
-        let found = await Task.detached(priority: .utility) { Samples.refs() }.value
-        samples = found
-        clips = await Task.detached(priority: .utility) { SampleCatalog.videos() }.value
-        if let first = found.first {
-            let image = await Task.detached(priority: .utility) { Samples.image(first, maxPixel: 1400).map { UIImage(cgImage: $0) } }.value
+        // The lists are one small file: read them at once, so both rows are there before any picture is decoded.
+        samples = Samples.refs()
+        clips = SampleCatalog.videos()
+        if let first = samples.first {
+            // These pictures are on screen, so they are not background work.
+            let image = await Task.detached(priority: .userInitiated) { Samples.image(first, maxPixel: 1400).map { UIImage(cgImage: $0) } }.value
             heroImage = image
         }
     }
@@ -538,7 +539,7 @@ struct SampleCard: View {
         .accessibilityLabel(Text(label))
         .task {
             let make = load
-            image = await Task.detached(priority: .utility) { make() }.value
+            image = await Task.detached(priority: .userInitiated) { make() }.value
         }
     }
 }
