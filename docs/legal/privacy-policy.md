@@ -8,7 +8,7 @@
 **Company:** Ecom Swift LLC, 30 N Gould St #37906, Sheridan, WY 82801, United States
 **Contact:** support@ecomswiftllc.com
 **Applies to:** version 1.1.0 and later
-**Last updated:** December 15, 2026
+**Last updated:** December 16, 2026
 
 This policy explains what Lumotion does with information. The short version: your photos, videos and audio are processed on your device and are never uploaded, and the only outside party that receives any data is the advertising service that pays for the app.
 

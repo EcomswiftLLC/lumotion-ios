@@ -34,7 +34,7 @@ OUT = Path(os.environ.get("LUMOTION_SITE_OUT") or SRC_SITE)
 LEGAL = ROOT / "docs" / "legal"
 
 BASE = "https://ecomswiftllc.github.io/lumotion/"
-UPDATED = "2026-12-15"
+UPDATED = "2026-12-16"
 APP_STORE_URL = "https://apps.apple.com/app/id6836546948"
 SITE_NAME = "Photo Animator & Cinemagraph: Lumotion"
 
@@ -415,7 +415,7 @@ def build_support():
         ("Where are my projects?",
          "<p>Projects are saved on your device as you work and appear on the Home screen. You can rename, duplicate or delete them there. Lumotion keeps projects only on your device, so if you delete the app, or delete a project, they cannot be recovered by us. Files you exported to Photos or Files are not affected. A full backup of your device may still contain the app's data if you made one before deleting it.</p>"),
         ("I saw an ad that seems wrong",
-         "<p>Write to us at the address above. Tell us roughly when and where in the app you saw it and what it showed. A screenshot helps. We block ad categories and advertisers through Google AdMob where we can.</p>"),
+         "<p>In the app, open Settings and tap Report an ad. It starts an email to us with the subject filled in, and if your device cannot send email it shows our address so you can copy it. Tell us roughly when and where in the app you saw it and what it showed. A screenshot helps. We block ad categories and advertisers through Google AdMob where we can.</p>"),
         ("I want to change my ad or tracking choice",
          "<p>Open Settings in the app and look for the Ad privacy choices row, which appears where the law requires it. You can also change tracking in iOS Settings under Privacy and Security, then Tracking, and reset your advertising identifier there.</p>"),
         ("I have an idea for an effect or a preset",
