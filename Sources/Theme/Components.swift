@@ -3,7 +3,7 @@ import UIKit
 
 // MARK: - Buttons
 
-enum LMButtonKind { case primary, secondary, quiet }
+enum LMButtonKind { case primary, secondary }
 
 struct LMButtonStyle: ButtonStyle {
     var kind: LMButtonKind = .primary
@@ -32,7 +32,6 @@ struct LMButtonStyle: ButtonStyle {
         switch kind {
         case .primary: return LM.Palette.onGlow
         case .secondary: return LM.Palette.paper
-        case .quiet: return LM.Palette.glow
         }
     }
 
@@ -46,8 +45,6 @@ struct LMButtonStyle: ButtonStyle {
             )
         case .secondary:
             if pressed { LM.Palette.graphite } else { Color.clear }
-        case .quiet:
-            Color.clear
         }
     }
 }
@@ -57,7 +54,6 @@ extension ButtonStyle where Self == LMButtonStyle {
     static var apPrimaryWide: LMButtonStyle { LMButtonStyle(kind: .primary, fullWidth: true) }
     static var apSecondary: LMButtonStyle { LMButtonStyle(kind: .secondary) }
     static var apSecondaryWide: LMButtonStyle { LMButtonStyle(kind: .secondary, fullWidth: true) }
-    static var apQuiet: LMButtonStyle { LMButtonStyle(kind: .quiet) }
 }
 
 // MARK: - Structure
@@ -103,17 +99,6 @@ struct LMChip: View {
     }
 }
 
-/// A group of chips that scrolls sideways.
-struct LMChipRow<Content: View>: View {
-    @ViewBuilder var content: () -> Content
-    var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: LM.Space.s) { content() }
-                .padding(.horizontal, LM.Space.m)
-        }
-    }
-}
-
 // MARK: - Dial slider (the signature control)
 
 /// A slider drawn as the focus ring of a lens: a ruled scale slides under a fixed glow index.
@@ -130,7 +115,6 @@ struct DialSlider: View {
     var onEditingChanged: (Bool) -> Void = { _ in }
 
     @State private var dragStart: Double?
-    @State private var didStartEditing = false
     @State private var lastTick: Int = -1
 
     private let rulerWidth: CGFloat = 700

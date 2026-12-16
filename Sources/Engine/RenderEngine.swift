@@ -100,9 +100,6 @@ final class RenderEngine {
         return min(700 * 1024 * 1024, max(128 * 1024 * 1024, ram / 100 * 12))
     }
 
-    /// Frees cached pictures and masks.
-    func clearCaches() { memo.removeAll() }
-
     /// Call from `UIApplication.didReceiveMemoryWarningNotification`. Drops every cache the engine owns: rendered pictures
     /// and masks, the text bitmaps, and the decoded cinemagraph frames (they are read again from the video when the next
     /// frame needs them). An export that is running keeps the frames it holds, so it finishes normally.
@@ -193,11 +190,13 @@ final class RenderEngine {
         return (Int(w), Int(h))
     }
 
+    #if DEBUG
     /// The depth source the engine will really use for parallax (it falls back to the gradient when, for example, no subject mask exists).
     var effectiveDepthSource: DepthSource {
         let s = current()
         return DepthBuilder.effectiveSource(s.project.parallax, subject: s.assets.subjectMask, embedded: s.assets.embeddedDepth)
     }
+    #endif
 
     // MARK: Public rendering
 
@@ -240,6 +239,7 @@ final class RenderEngine {
         return buffer?.makeCGImage()
     }
 
+    #if DEBUG
     /// Async wrapper that renders on a background queue. Cancelling the calling task cancels the render.
     func renderFrameAsync(time: Double, quality: RenderQuality = .preview) async -> CGImage? {
         let token = RenderToken()
@@ -253,11 +253,7 @@ final class RenderEngine {
             token.cancel()
         }
     }
-
-    /// Builds the caches for a quality level (decoding the cinemagraph segment, masks, look) so the first preview frame is fast.
-    func prepare(quality: RenderQuality = .preview, token: RenderToken? = nil) {
-        _ = renderBuffer(time: 0, quality: quality, token: token)
-    }
+    #endif
 
     // MARK: Components
 

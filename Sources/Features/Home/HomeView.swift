@@ -3,10 +3,12 @@ import PhotosUI
 import UniformTypeIdentifiers
 
 struct HomeView: View {
+    #if DEBUG
     /// Debug screenshots only: fills the screen with sample content (see DebugScreens).
     var debugFilled = false
     /// Debug store captures only: the projects are renders of real sample photos, and the page is scrolled to the samples.
     var debugStore = false
+    #endif
 
     private enum PickerMode { case photo, video }
 
@@ -131,10 +133,14 @@ struct HomeView: View {
         .task {
             await ProjectBridge.attach(to: gallery)
             #if DEBUG
-            if debugFilled && debugStore { await StoreScreens.fill(gallery) }
-            else if debugFilled { await DebugFixtures.fill(gallery) }
+            // CI screenshot screens fill the gallery with sample projects instead of reading the device.
+            if debugFilled {
+                if debugStore { await StoreScreens.fill(gallery) } else { await DebugFixtures.fill(gallery) }
+                await loadSamples()
+                return
+            }
             #endif
-            if !debugFilled { await gallery.reload() }
+            await gallery.reload()
             await loadSamples()
         }
     }

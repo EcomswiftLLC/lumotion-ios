@@ -43,17 +43,8 @@ struct FrameMapping {
         }
     }
 
-    func toSource(_ p: NPoint) -> NPoint { NPoint(ax * p.x + bx, ay * p.y + by) }
-
     func toCanvas(_ p: NPoint) -> NPoint {
         NPoint(ax != 0 ? (p.x - bx) / ax : 0, ay != 0 ? (p.y - by) / ay : 0)
-    }
-
-    /// True when canvas point (u, v) falls on the photo (false in the background bands of a `fit` canvas).
-    func isOnPhoto(u: Double, v: Double) -> Bool {
-        let su = ax * u + bx
-        let sv = ay * v + by
-        return su >= 0 && su <= 1 && sv >= 0 && sv <= 1
     }
 }
 

@@ -34,7 +34,8 @@ OUT = Path(os.environ.get("LUMOTION_SITE_OUT") or SRC_SITE)
 LEGAL = ROOT / "docs" / "legal"
 
 BASE = "https://ecomswiftllc.github.io/lumotion/"
-UPDATED = "2026-11-18"
+UPDATED = "2026-12-15"
+APP_STORE_URL = "https://apps.apple.com/app/id6836546948"
 SITE_NAME = "Photo Animator & Cinemagraph: Lumotion"
 
 
@@ -127,7 +128,7 @@ def footer(root):
   <div class="wrap">
     <div>
       <h2>Photo Animator &amp; Cinemagraph: Lumotion</h2>
-      <p>A free photo animator for iPhone and iPad. Your photos and videos are processed on your device. Not on the App Store yet.</p>
+      <p>A free photo animator for iPhone and iPad. Your photos and videos are processed on your device.</p>
     </div>
     <nav aria-label="Footer">
       <h2>Pages</h2>
@@ -156,7 +157,7 @@ EMAIL_TEXT = f'<span class="email">{html.escape(SUPPORT_EMAIL)}</span>'
 
 FAQ = [
     ("Is Lumotion really free?",
-     "<p>Yes. There is no subscription, no in-app purchase, no paid version and no watermark. Ads from Google AdMob pay for the app: a banner on the Home screen, and one rewarded video that you choose to watch before you export.</p>"),
+     "<p>Yes, including saving and sharing. There is no subscription, no in-app purchase, no paid version and no watermark. A banner ad from Google AdMob on the Home screen pays for the app.</p>"),
     ("Are my photos and videos uploaded anywhere?",
      "<p>No. Animating, previewing and exporting all happen on your device. We never receive your photos, videos or audio, and nothing is sent to an AI service.</p>"),
     ("Do I need an account?",
@@ -165,8 +166,6 @@ FAQ = [
      "<p>A cinemagraph is a short looping clip in which only part of the picture moves, such as steam rising from a cup in an otherwise still frame. In Lumotion you pick a clip, choose the loop, choose the still frame, and paint the part that keeps moving. The ends of the loop are blended so it repeats without a jump.</p>"),
     ("Does Lumotion use AI?",
      "<p>It does not generate pictures and it does not send your photos anywhere. Motion comes from the areas, arrows and settings that you choose. For depth effects, the app can find the main subject using Apple's Vision technology on your device.</p>"),
-    ("Why am I asked to watch an ad?",
-     "<p>Before you export, the app offers one short video that you choose to watch. One watched ad covers your exports for 2 minutes, so you can save several versions in a row. If you choose Not now, nothing is exported and you can try again any time. If no ad is available, for example when you are offline, the export goes ahead anyway. Editing never needs an ad.</p>"),
     ("What can I export?",
      "<p>An MP4 video (H.264 or HEVC), a GIF, or a still image. You can save to Photos, share, or open in Files. There is no watermark.</p>"),
     ("Does it need photo library or camera access?",
@@ -177,8 +176,8 @@ FAQ = [
      "<p>The app works the same. The ads you see will be less personalised. You can change the choice any time in iOS Settings under Privacy and Security, then Tracking. Lumotion itself runs no analytics. If you allow tracking, only Google's ad software may use your advertising identifier for ads.</p>"),
     ("Which devices does it run on?",
      "<p>iPhone and iPad with iOS 16 or iPadOS 16 or later, in portrait and landscape.</p>"),
-    ("When can I download it?",
-     "<p>Lumotion is not on the App Store yet, so there is no download link. This page will link to the App Store listing once the app is available.</p>"),
+    ("Where can I download it?",
+     f'<p>Lumotion is on the <a href="{APP_STORE_URL}" rel="noopener">App Store</a> for iPhone and iPad.</p>'),
     ("Who makes Lumotion?",
      "<p>Ecom Swift LLC, a company registered in Wyoming, United States. You can reach us on the <a href=\"support/\">support page</a>.</p>"),
 ]
@@ -191,6 +190,7 @@ def jsonld_app():
         "name": SITE_NAME,
         "alternateName": "Lumotion",
         "url": BASE,
+        "downloadUrl": APP_STORE_URL,
         "applicationCategory": "MultimediaApplication",
         "operatingSystem": "iOS 16.0 or later",
         "description": "A free photo animator and cinemagraph maker for iPhone and iPad. Paint motion onto a photo, make a cinemagraph from a video, add 3D parallax, overlays and looks, and export an MP4, a GIF or a still. Everything is processed on the device. Supported by ads.",
@@ -295,8 +295,8 @@ def build_index():
       <div>
         <h1 id="h1">Make a still photo move.</h1>
         <p class="lede">Lumotion turns one photo into a seamless loop, and one short video into a cinemagraph. Paint where the motion goes. It is free, there is no account, and everything is made on your device.</p>
-        <p class="status">Not on the App Store yet</p>
-        <p class="small hero-note">There is no download link yet. Questions are welcome on the <a href="support/">support page</a>.</p>
+        <p class="status"><a href="{APP_STORE_URL}" rel="noopener">Download on the App Store</a></p>
+        <p class="small hero-note">For iPhone and iPad with iOS or iPadOS 16 or later. Questions are welcome on the <a href="support/">support page</a>.</p>
       </div>
       <div class="lens">
         {hero_svg()}
@@ -364,20 +364,19 @@ def build_index():
     <div class="wrap">
       <h2 id="h-free">Free, and paid for by ads</h2>
       <div class="section-body">
-        <p>Lumotion has no subscription and no in-app purchase. Ads from Google AdMob pay for it, and they appear in two places.</p>
+        <p>Lumotion is free, including saving and sharing. There is no subscription and no in-app purchase. A banner ad from Google AdMob pays for it.</p>
         <div class="split">
           <div>
             <h3>Where you will see ads</h3>
             <ul>
-              <li>A banner on the Home screen. Never over the editing controls.</li>
-              <li>One short rewarded video before you export. You choose whether to watch it, and one watched ad covers your exports for 2 minutes.</li>
+              <li>A banner at the end of the Home screen. Never over the editing controls.</li>
             </ul>
           </div>
           <div>
-            <h3>When no ad is available</h3>
+            <h3>Where you will not</h3>
             <ul>
-              <li>The export goes ahead for free.</li>
-              <li>This happens, for example, when you are offline.</li>
+              <li>In the editor or on the export screen.</li>
+              <li>As a video ad or a full-screen ad.</li>
             </ul>
           </div>
         </div>
@@ -409,8 +408,6 @@ def build_support():
          "<p>Magic presets give you a starting point in one tap. You can change everything they set.</p>"),
         ("How do I make a cinemagraph from a video?",
          "<ol><li>Choose a video from your library. Clips that were filmed on a steady surface or tripod work best.</li><li>Open Video, and choose the loop: where it starts and ends, up to six seconds.</li><li>Choose the still frame, then paint the part that should keep moving. The rest stays frozen.</li><li>Raise the loop smoothing if you can see a jump when the clip repeats, or use the back-and-forth loop.</li><li>Export it as an MP4 or a GIF.</li></ol>"),
-        ("Why am I asked to watch an ad?",
-         "<p>Lumotion is free, and ads pay for it. Before you export, the app offers one short video that you choose to watch. One watched ad covers your exports for 2 minutes. If you choose Not now, nothing is exported and you can try again any time. If no ad is available, for example when you are offline or your ad privacy choice does not allow ads, the export goes ahead without one. Editing never needs an ad.</p>"),
         ("Which file should I export for Instagram, TikTok or WhatsApp?",
          "<p>Export an MP4 and use Share, then pick the app. Choose 9:16 for stories and short videos, 4:5 or 1:1 for feed posts. GIF files are larger and lower in quality than MP4, so use a GIF only when you need one. Lumotion shows a size estimate before a GIF export.</p>"),
         ("My export is slow or stops",
@@ -441,7 +438,6 @@ def build_support():
           <li>the tool you were using</li>
           <li>a screenshot, if it helps</li>
         </ul>
-        <p>Lumotion is not on the App Store yet, so support right now covers questions about the app before it is available.</p>
         <h2>Common questions</h2>
         <div class="faq">
 {faq_html}

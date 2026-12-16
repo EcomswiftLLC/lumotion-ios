@@ -12,10 +12,8 @@ enum AdsLog {
 /// Reads ad configuration from Info.plist (filled from Config/*.xcconfig). Ids are never hardcoded in Swift.
 enum AdsConfiguration {
     static let bannerKey = "LMBannerAdUnitID"
-    static let rewardedKey = "LMRewardedAdUnitID"
 
     static var bannerUnitID: String? { unitID(forKey: bannerKey) }
-    static var rewardedUnitID: String? { unitID(forKey: rewardedKey) }
 
     static func unitID(forKey key: String, bundle: Bundle = .main) -> String? {
         normalizedUnitID(bundle.object(forInfoDictionaryKey: key))
@@ -30,6 +28,7 @@ enum AdsConfiguration {
         return trimmed
     }
 
+    #if DEBUG
     // MARK: Test devices (debug builds only)
 
     /// DEBUG ONLY. Add your own device's hashed id between the brackets to get test ads on a real device.
@@ -41,14 +40,8 @@ enum AdsConfiguration {
         // "00000000000000000000000000000000",
     ]
 
-    /// Always empty in Release builds.
-    static var testDeviceIdentifiers: [String] {
-        #if DEBUG
-        return debugTestDeviceIdentifiers
-        #else
-        return []
-        #endif
-    }
+    static var testDeviceIdentifiers: [String] { debugTestDeviceIdentifiers }
+    #endif
 }
 
 /// Finds the view controller that ads, consent forms and share sheets should be presented from.

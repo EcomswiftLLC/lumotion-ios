@@ -252,6 +252,7 @@ enum LivingFX {
         }
     }
 
+    #if DEBUG
     /// How hard an effect pulls the picture around, measured without drawing anything. Used by the tests to keep every
     /// effect subtle and free of folds.
     struct Stats {
@@ -297,6 +298,7 @@ enum LivingFX {
         return Stats(meanDisplacement: Float(sumD) / n, maxDisplacement: maxD, foldShare: Float(folds) / n,
                      meanAdd: Float(sumAdd) / n, brightShare: Float(bright) / n, maxAdd: maxAdd)
     }
+    #endif
 
     /// VHS style glitch: bands of rows slip sideways and the red and blue channels split, in discrete steps.
     private static func applyGlitch(_ e: LivingEffect, brush: FloatField?, src: PixelBuffer, dst: PixelBuffer, phase p: Double, cycles: Int) {

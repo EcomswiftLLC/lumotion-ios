@@ -62,8 +62,8 @@ jobs:
           LMP=build/Lumotion.xcarchive/Products/Applications/Lumotion.app
           /usr/libexec/PlistBuddy -c "Print :GADApplicationIdentifier" "$LMP/Info.plist"
           /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$LMP/Info.plist"
-          # The app id and both unit ids must be real: not Google's test id (3940256099942544) and not an unresolved $(...) setting.
-          for KEY in GADApplicationIdentifier LMBannerAdUnitID LMRewardedAdUnitID; do
+          # The app id and the banner unit id must be real: not Google's test id (3940256099942544) and not an unresolved $(...) setting.
+          for KEY in GADApplicationIdentifier LMBannerAdUnitID; do
             VALUE="$(/usr/libexec/PlistBuddy -c "Print :$KEY" "$LMP/Info.plist")"
             echo "$KEY = $VALUE"
             if [ -z "$VALUE" ]; then

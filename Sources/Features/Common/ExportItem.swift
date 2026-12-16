@@ -25,7 +25,6 @@ struct ExportItem: Identifiable, Equatable {
     var typeOverride: UTType? = nil
 
     var utType: UTType { typeOverride ?? UTType(filenameExtension: url.pathExtension) ?? kind.utType }
-    var filename: String { url.lastPathComponent }
 
     var byteCount: Int {
         (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0

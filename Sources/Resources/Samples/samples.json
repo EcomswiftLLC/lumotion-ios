@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "suggestedPresetID values use the kebab-case slugs of the Magic Preset names in docs/PRODUCT-SPEC.md. If the engine ids differ, update this file. Credits: docs/store/photo-credits.md",
+  "note": "suggestedPresetID values use the kebab-case slugs of the Magic Preset names (Sources/Engine/Presets.swift). Credits: docs/store/photo-credits.md",
   "photos": [
     { "file": "waterfall.jpg",       "title": "Forest Waterfall",   "blurb": "Falling water and the pool below flow in a seamless loop.", "suggestedPresetID": "waterfall",          "credit": "Lywin, Pexels" },
     { "file": "ocean-waves.jpg",     "title": "Ocean Waves",        "blurb": "Waves and foam roll in against the rocks.",                "suggestedPresetID": "ocean-waves",        "credit": "Nrlh Semiz, Pexels" },

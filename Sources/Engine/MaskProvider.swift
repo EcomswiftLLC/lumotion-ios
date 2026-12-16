@@ -146,6 +146,7 @@ enum MaskProvider {
         return MaskBuffer(width: w, height: h, data: out)
     }
 
+    #if DEBUG
     /// A simple depth map: bottom of the frame near (white), top far (black).
     static func gradientDepth(width: Int, height: Int) -> MaskBuffer {
         let w = max(1, width), h = max(1, height)
@@ -156,10 +157,13 @@ enum MaskProvider {
         }
         return MaskBuffer(width: w, height: h, data: out)
     }
+    #endif
 
+    #if DEBUG
     /// Depth from painted strokes (each stroke's `value`) over a neutral grey. Strokes are in photo coordinates.
     static func manualDepth(strokes: [BrushStroke], width: Int, height: Int) -> MaskBuffer {
         let base = MaskBuffer(width: width, height: height, value: 128)
         return StrokeRaster.paintDepth(strokes, base: base)
     }
+    #endif
 }

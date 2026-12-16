@@ -25,7 +25,7 @@ MIST = (200, 202, 209)
 GLOW = (242, 196, 141)
 VIOLET = (126, 132, 232)
 
-# (capture name, headline lines, supporting line). Copy is limited to what the app does (docs/PRODUCT-SPEC.md).
+# (capture name, headline lines, supporting line). Copy is limited to what the app does (docs/store/listing/description.txt).
 SLIDES = [
     ("editor-flow", ["Paint the flow,", "draw the way."], "Brush an area, draw arrows, set the speed."),
     ("editor-video", ["Cinemagraphs", "from your video."], "Choose a loop, freeze a frame, paint the motion."),

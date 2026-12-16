@@ -58,9 +58,8 @@ enum ExportFailure: Error {
     }
 }
 
-/// Runs an export and the action that follows it (Photos, Share or Files). The rewarded ad comes first: every action goes
-/// through `RewardedGate`, which lets the export straight through when no ad is ready. The file is made after the ad,
-/// and kept while the project is unchanged, so saving and then sharing the same result renders once.
+/// Runs an export and the action that follows it (Photos, Share or Files). The file is kept while the project is
+/// unchanged, so saving and then sharing the same result renders once.
 ///
 /// Only one export task exists at a time. Cancelling hides the progress straight away, but a new export cannot start until
 /// the cancelled task has really stopped, and results from a cancelled run are ignored (see `generation`).
@@ -159,7 +158,7 @@ final class ExportCoordinator: ObservableObject {
         guard !isBusy else { return }
         clampChoice()
         if action == .photos {
-            // Ask for Photos access first, so nobody watches an ad and waits for a render just to be told no.
+            // Ask for Photos access first, so nobody waits for a render just to be told no.
             checkingAccess = true
             // Tied to a generation, so Cancel (or Done) while the permission prompt is up wins over its answer.
             generation += 1
@@ -173,20 +172,14 @@ final class ExportCoordinator: ObservableObject {
                     phase = .failed(Self.deniedText)
                     return
                 }
-                gate(action)
+                start(action)
             }
         } else {
-            gate(action)
+            start(action)
         }
     }
 
     private static let deniedText = "Lumotion needs permission to add to Photos. Allow it in Settings, or choose Share or Save to Files instead."
-
-    private func gate(_ action: Action) {
-        RewardedGate.shared.requestExport { [weak self] in
-            self?.start(action)
-        }
-    }
 
     func cancel() {
         generation += 1
@@ -219,8 +212,6 @@ final class ExportCoordinator: ObservableObject {
             await self.run(action, generation: id)
             self.endProtection()
             self.winding = false
-            // A watched ad covers exports for two minutes from now, however long this one took.
-            RewardedGate.shared.exportEnded()
             // Files that have sat unused for a few minutes go; the cached one and any being shared or saved stay.
             Exporter.clearOldExports(keeping: [self.cached?.item.url, self.shareURL, self.filesURL].compactMap { $0 }, olderThan: Self.idleExportAge)
         }
@@ -338,16 +329,6 @@ final class ExportCoordinator: ObservableObject {
         if backgroundTaskID != .invalid {
             UIApplication.shared.endBackgroundTask(backgroundTaskID)
             backgroundTaskID = .invalid
-        }
-    }
-}
-
-extension ExportChoice.Format {
-    var videoCodec: VideoCodec? {
-        switch self {
-        case .h264: return .h264
-        case .hevc: return .hevc
-        default: return nil
         }
     }
 }

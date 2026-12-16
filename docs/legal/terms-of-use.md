@@ -7,7 +7,7 @@
 **App:** Photo Animator & Cinemagraph: Lumotion ("Lumotion", "the app")
 **Provider:** Ecom Swift LLC, 30 N Gould St #37906, Sheridan, WY 82801, United States ("we", "us")
 **Contact:** support@ecomswiftllc.com
-**Last updated:** November 18, 2026
+**Last updated:** December 15, 2026
 
 By downloading or using Lumotion you agree to these terms. If you do not agree, do not use the app.
 
@@ -21,11 +21,7 @@ We give you a personal, non-exclusive, non-transferable, revocable licence to in
 
 ## 3. Free to use, paid by ads
 
-Lumotion is free. There is no subscription and no in-app purchase, and exports carry no watermark. The app is supported by advertising from Google AdMob:
-
-- a banner ad can appear on the Home screen;
-- before you export a finished animation (save a video, save a GIF, share, or save a still), the app offers one rewarded video ad that you choose to watch ("Watch a short ad to export"). One watched ad covers your exports for 2 minutes;
-- if no ad is available, the export goes ahead without one.
+Lumotion is free, including saving and sharing, and exports carry no watermark. There is no subscription and no in-app purchase. The app is supported by a banner ad from Google AdMob on the Home screen.
 
 Ads are provided by a third party. We do not control which ads are shown, and we are not responsible for the products, services or websites that ads promote. If you see an ad that seems inappropriate, write to support@ecomswiftllc.com. How ad data is handled is explained in the Privacy Policy.
 
@@ -43,7 +39,7 @@ Lumotion creates animations from still pictures and from video. Results depend o
 
 ## 6. Acceptable use
 
-Do not misuse the app: do not attempt to interfere with ads or the ad reward process, tamper with the app or its storage to bypass the export step, use automated means to generate ad impressions or reward completions, or use the app in a way that breaks the law.
+Do not misuse the app: do not attempt to interfere with ads, use automated means to generate ad impressions or clicks, or use the app in a way that breaks the law.
 
 ## 7. Third-party services
 

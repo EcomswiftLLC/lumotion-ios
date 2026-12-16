@@ -1,6 +1,8 @@
 # Lumotion: App Privacy answers (App Store Connect, "App Privacy")
 
-These answers describe the shipped build: no analytics of our own, no account, photos/videos/audio processed on the device and never uploaded, ads from Google AdMob (Google Mobile Ads SDK + UMP) with the App Tracking Transparency prompt. They match `Sources/Resources/PrivacyInfo.xcprivacy` (`NSPrivacyTracking` stays false in the manifest, as required for ITMS-91064; Apple's label, not the manifest flag, carries the tracking answer) and the privacy policy at https://ecomswiftllc.github.io/lumotion/privacy/. Same answers as Aperta and Folia.
+These answers describe the app: no analytics of our own, no account, photos/videos/audio processed on the device and never uploaded, a banner ad from Google AdMob (Google Mobile Ads SDK and User Messaging Platform) with the App Tracking Transparency prompt. They match the privacy policy at https://ecomswiftllc.github.io/lumotion/privacy/.
+
+`Sources/Resources/PrivacyInfo.xcprivacy` describes the app's own code only: it collects no data and does no tracking. Apple's documentation says an app's manifest does not need to cover data collected by the third-party SDKs it links to; Google's SDKs ship their own manifests, and Xcode combines them in the privacy report.
 
 ## Data collection
 
@@ -25,4 +27,4 @@ Everything else: **No**. In particular: Photos or Videos, Audio Data, Contacts, 
 
 - Answer per Apple's definitions: data a third-party SDK (Google Mobile Ads) collects counts as collected by the app.
 - Privacy Policy URL: https://ecomswiftllc.github.io/lumotion/privacy/
-- If a later version adds analytics, a crash reporter, sign-in or any upload, update this file, `PrivacyInfo.xcprivacy`, the policy page and the ASC answers together before submitting.
+- If a later version adds analytics, a crash reporter, sign-in or any upload, update this file, `PrivacyInfo.xcprivacy`, the policy page and the App Store Connect answers together before submitting.

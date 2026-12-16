@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Save, share or put in Files. Each button is gated by the rewarded ad (see `ExportCoordinator`).
+/// Save to Photos, share or put in Files. Each runs straight away (see `ExportCoordinator`).
 struct ExportActionBar: View {
     @ObservedObject var coordinator: ExportCoordinator
 
